@@ -1,14 +1,17 @@
 // POST /api/mollie-webhook (id=tr_…): Mollie meldt alleen dát er iets veranderde. We halen de betaling zelf op
 // (de inhoud van de melding vertrouwen we niet) en sturen bij "betaald" de ordermail naar de winkel en de klant.
 import ar from "../../i18n/ar.json";
+import da from "../../i18n/da.json";
 import de from "../../i18n/de.json";
 import en from "../../i18n/en.json";
 import es from "../../i18n/es.json";
 import fr from "../../i18n/fr.json";
+import it from "../../i18n/it.json";
+import no from "../../i18n/no.json";
 import { isLang, translator, type Lang } from "../../lib/translate";
 import { mollie, type Ctx, type Env, type Payment } from "../_mollie";
 
-const DICTS: Record<Lang, Record<string, string>> = { nl: {}, en, de, fr, es, ar };
+const DICTS: Record<Lang, Record<string, string>> = { nl: {}, en, de, fr, it, da, es, no, ar };
 
 const esc = (s = "") => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const eur = (value: string) => `€${value.replace(".", ",")}`;

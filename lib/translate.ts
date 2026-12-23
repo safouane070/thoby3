@@ -1,7 +1,8 @@
 // Vertalen met eigen woordenlijsten (i18n/*.json, sleutel = de Nederlandse tekst). Gedeeld door de site en de ordermail.
 // Geen Google Translate zoals bij Koobs: die vervangt tekstknopen, en dan loopt React vast op een oude prijs of knoptekst.
 export const LANGS = [
-  ["nl", "Nederlands"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"], ["es", "Español"], ["ar", "العربية"],
+  ["nl", "Nederlands"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"], ["it", "Italiano"],
+  ["da", "Dansk"], ["es", "Español"], ["no", "Norsk"], ["ar", "العربية"],
 ] as const;
 export type Lang = (typeof LANGS)[number][0];
 export type Dict = Record<string, string>;
@@ -11,7 +12,7 @@ export const LANG_KEY = "thoby3.lang";
 export const isLang = (v: unknown): v is Lang => LANGS.some(([code]) => code === v);
 
 // Mollie kent geen Arabisch: daar wordt de betaalpagina Engels.
-const MOLLIE = { nl: "nl_NL", en: "en_GB", de: "de_DE", fr: "fr_FR", es: "es_ES", ar: "en_GB" };
+const MOLLIE = { nl: "nl_NL", en: "en_GB", de: "de_DE", fr: "fr_FR", it: "it_IT", da: "da_DK", es: "es_ES", no: "nb_NO", ar: "en_GB" };
 export const mollieLocale = (lang: unknown) => MOLLIE[isLang(lang) ? lang : "nl"];
 
 /**

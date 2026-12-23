@@ -25,7 +25,10 @@ const load: Record<Exclude<Lang, "nl">, () => Promise<{ default: Dict }>> = {
   en: () => import("@/i18n/en.json"),
   de: () => import("@/i18n/de.json"),
   fr: () => import("@/i18n/fr.json"),
+  it: () => import("@/i18n/it.json"),
+  da: () => import("@/i18n/da.json"),
   es: () => import("@/i18n/es.json"),
+  no: () => import("@/i18n/no.json"),
   ar: () => import("@/i18n/ar.json"),
 };
 

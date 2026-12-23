@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { ArrowLeft, Check, Heart, Lock, Menu, ShoppingBag, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Heart, Lock, Menu, ShoppingBag, X } from "lucide-react";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { Logo } from "./Brand";
 import { useStore } from "./StoreProvider";
@@ -44,7 +44,8 @@ let shopPath = "/";
 // 48px tapdoel op touch, 40px vanaf desktop.
 const ICON_BTN = "press relative flex h-12 w-12 items-center justify-center lg:h-10 lg:w-10";
 // Breedte nooit groter dan het scherm min de header-inspringing, zodat het paneel op 320px niet buiten beeld valt.
-const fit = (rem: number) => `w-[min(${rem}rem,calc(100vw-1.5rem))]`;
+// Als style: een samengestelde Tailwind-klasse komt niet in de CSS terecht.
+const fit = (rem: number) => `min(${rem}rem, calc(100vw - 1.5rem))`;
 
 // Lichte disclosure i.p.v. Radix Popover (scheelt floating-ui in de eerste bundel).
 // Esc sluit en zet focus terug op de knop, klik buiten sluit; open/dicht met dezelfde pop-animatie.
@@ -91,8 +92,8 @@ function HeaderPanel({ label, triggerClass, trigger, width, onOpen, children }: 
         {trigger}
       </button>
       {state !== "closed" && (
-        <div ref={box} id={id} role="region" aria-label={label}
-          className={`absolute end-0 top-full z-[60] mt-1 origin-top-right rtl:origin-top-left rounded-2xl border border-line bg-paper p-4 text-ink shadow-[0_16px_40px_-16px_rgba(11,11,11,0.25)] ${width} ${state === "open" ? "animate-[pop_160ms_var(--ease-out)]" : "animate-[pop_120ms_cubic-bezier(0.23,1,0.32,1)_reverse]"}`}>
+        <div ref={box} id={id} role="region" aria-label={label} style={{ width }}
+          className={`absolute end-0 top-full z-[60] mt-1 origin-top-right rtl:origin-top-left rounded-2xl border border-line bg-paper p-4 text-ink shadow-[0_16px_40px_-16px_rgba(11,11,11,0.25)] ${state === "open" ? "animate-[pop_160ms_var(--ease-out)]" : "animate-[pop_120ms_cubic-bezier(0.23,1,0.32,1)_reverse]"}`}>
           {children(close)}
         </div>
       )}
@@ -137,15 +138,25 @@ const Flag = ({ lang }: { lang: Lang }) => <img src={FLAGS[lang]} alt="" width={
 
 function LanguageMenu({ onOpen }: { onOpen: () => void }) {
   const lang = useLang();
+  const name = LANGS.find(([code]) => code === lang)![1];
   return (
-    <HeaderPanel label="Taal kiezen" width={fit(13)} triggerClass={ICON_BTN} onOpen={onOpen} trigger={<Flag lang={lang} />}>
+    // Vlag, taal en pijltje: een losse vlag leest als plaatje, niet als menu. Onder 360px blijft alleen de code weg.
+    <HeaderPanel label={`Taal kiezen, ${lang.toUpperCase()} ${name}`} width={fit(13)} onOpen={onOpen}
+      triggerClass="press group flex h-12 items-center lg:h-10"
+      trigger={
+        <span translate="no" className="flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-2.5 text-[0.8125rem] font-medium group-hover:border-ink group-aria-expanded:border-ink">
+          <Flag lang={lang} />
+          <span className="uppercase max-[359px]:hidden xl:hidden">{lang}</span><span className="hidden xl:inline">{name}</span>
+          <ChevronDown size={14} aria-hidden className="transition-transform duration-200 group-aria-expanded:rotate-180" />
+        </span>
+      }>
       {(close) => (
-        <ul translate="no" className="-m-2">
-          {LANGS.map(([code, name]) => (
+        <ul translate="no" className="-m-2 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain">
+          {LANGS.map(([code, own]) => (
             <li key={code}>
               <button type="button" lang={code} aria-current={lang === code || undefined} onClick={() => { setLang(code); close(); }}
                 className="press flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm hover:bg-studio aria-[current]:font-semibold">
-                <Flag lang={code} /> {name} {lang === code && <Check size={15} aria-hidden className="ms-auto" />}
+                <Flag lang={code} /> {own} {lang === code && <Check size={15} aria-hidden className="ms-auto" />}
               </button>
             </li>
           ))}
@@ -302,7 +313,8 @@ export function Header() {
             </nav>
 
             <div className="flex items-center">
-              <LanguageMenu onOpen={() => setMenu(false)} />
+              {/* Eigen anker: de lijst hangt onder de knop. Op heel smalle telefoons past dat niet en lijnt hij uit met de balk. */}
+              <div className="min-[380px]:relative"><LanguageMenu onOpen={() => setMenu(false)} /></div>
               <Wishlist onOpen={() => setMenu(false)} />
               <button className={ICON_BTN} onClick={() => { setMenu(false); setDrawerOpen(true); }} aria-label={`Winkelwagen, ${artikelen(count)}`}>
                 <ShoppingBag size={18} />
