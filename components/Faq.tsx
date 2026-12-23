@@ -28,7 +28,7 @@ export function Faq() {
             {items.map((item, i) => (
               <Accordion.Item key={item.q} value={`q${c * half + i}`} className="group border-b border-line">
                 <Accordion.Header>
-                  <Accordion.Trigger className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-6 py-4 text-left lg:py-6 text-[1.0625rem] font-medium text-ink">
+                  <Accordion.Trigger className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-6 py-4 text-start lg:py-6 text-[1.0625rem] font-medium text-ink">
                     {item.q}
                     <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-studio transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[state=open]:rotate-45 group-data-[state=open]:bg-ink group-data-[state=open]:text-paper">
                       <Plus size={14} />
@@ -36,7 +36,7 @@ export function Faq() {
                   </Accordion.Trigger>
                 </Accordion.Header>
                 <Accordion.Content className="faq-content overflow-hidden">
-                  <p className="max-w-[62ch] pb-7 pr-14 leading-relaxed text-muted">{item.a}</p>
+                  <p className="max-w-[62ch] pb-7 pe-14 leading-relaxed text-muted">{item.a}</p>
                 </Accordion.Content>
               </Accordion.Item>
             ))}

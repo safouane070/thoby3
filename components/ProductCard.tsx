@@ -32,7 +32,7 @@ function SizePicker({ product, onClose }: { product: Product; onClose: () => voi
       {/* Kop, pasvorm en maten elk op een eigen rij: past ook in een halve kaart op een telefoon van 320px. */}
       <div className="-mt-1 mb-1.5 flex items-center justify-between">
         <p className="caption">Kies je maat</p>
-        <button onClick={onClose} aria-label="Sluiten" className="press -mr-2 flex h-10 w-10 items-center justify-center rounded-full"><X size={16} /></button>
+        <button onClick={onClose} aria-label="Sluiten" className="press -me-2 flex h-10 w-10 items-center justify-center rounded-full"><X size={16} /></button>
       </div>
       <div role="group" aria-label="Pasvorm" className="mb-1.5 grid grid-cols-2 gap-1 rounded-full bg-studio p-1">
         {FITS.map((f) => (
@@ -91,13 +91,13 @@ export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw" }
           )}
         </Link>
 
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
+        <div className="pointer-events-none absolute start-3 top-3 flex flex-col items-start gap-1.5">
           {pct > 0 && <span className={BADGE}>-{pct}%</span>}
           {product.soldOut && <span className={BADGE}>Uitverkocht</span>}
         </div>
 
         <button onClick={() => toggleWish(product.slug)} aria-pressed={wished} aria-label={wished ? "Verwijder uit verlanglijst" : "Zet op verlanglijst"}
-          className="press absolute right-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-paper/70 lg:h-10 lg:w-10">
+          className="press absolute end-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-paper/70 lg:h-10 lg:w-10">
           <Heart size={18} className={`transition-colors duration-200 ${wished ? "fill-ink" : ""}`} />
         </button>
 
@@ -109,7 +109,7 @@ export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw" }
               if (small) { setSheetReady(true); setSheet(true); } else setPicking(true);
             }}
             aria-label={thobe ? `Kies je maat voor ${product.name}` : `${product.name} in winkelwagen`}
-            className="press tag absolute bottom-3 z-10 flex min-h-11 items-center justify-center gap-2 rounded-full bg-paper/90 text-ink shadow-[0_8px_24px_-12px_rgba(11,11,11,0.3)] backdrop-blur-md hover:bg-paper [@media(hover:none)]:right-3 [@media(hover:none)]:w-11 [@media(hover:hover)]:inset-x-3 [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-[opacity,transform] [@media(hover:hover)]:duration-200 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+            className="press tag absolute bottom-3 z-10 flex min-h-11 items-center justify-center gap-2 rounded-full bg-paper/90 text-ink shadow-[0_8px_24px_-12px_rgba(11,11,11,0.3)] backdrop-blur-md hover:bg-paper [@media(hover:none)]:end-3 [@media(hover:none)]:w-11 [@media(hover:hover)]:inset-x-3 [@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-[opacity,transform] [@media(hover:hover)]:duration-200 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
           >
             <Plus size={16} aria-hidden /> <span className="[@media(hover:none)]:sr-only">{thobe ? "Kies je maat" : "In winkelwagen"}</span>
           </button>

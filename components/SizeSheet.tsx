@@ -37,7 +37,7 @@ export function SizeSheet({ product, open, onOpenChange }: { product: Product; o
               <Drawer.Title className="font-medium">{product.name}</Drawer.Title>
               <Price price={product.price} compareAt={product.compareAt} className="num text-sm text-muted" />
             </div>
-            <Drawer.Close aria-label="Sluiten" className="press -mr-2 flex h-11 w-11 items-center justify-center rounded-full bg-studio"><X size={18} /></Drawer.Close>
+            <Drawer.Close aria-label="Sluiten" className="press -me-2 flex h-11 w-11 items-center justify-center rounded-full bg-studio"><X size={18} /></Drawer.Close>
           </div>
           <Drawer.Description className="sr-only">Kies je pasvorm en maat; daarna leg je hem in de winkelwagen.</Drawer.Description>
 

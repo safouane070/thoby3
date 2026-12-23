@@ -8,7 +8,12 @@ import { CartDrawerLazy } from "@/components/CartDrawerLazy";
 import { CheckoutFooter, Footer } from "@/components/Footer";
 import { FooterGate } from "@/components/FooterGate";
 import { SITE_LIVE, baseOpenGraph } from "@/lib/seo";
+import { LANG_KEY } from "@/lib/translate";
 import site from "@/content/site.json";
+
+// Koos iemand eerder een andere taal, dan wacht de pagina met tonen tot die er staat: geen flits Nederlands. Lukt het
+// laden niet, dan verschijnt ze na 2,5 s alsnog. Nederlandse bezoekers merken hier niets van.
+const waitForLanguage = `try{var l=localStorage.getItem("${LANG_KEY}"),h=document.documentElement;if(l&&l!="nl"){h.dataset.wait="";setTimeout(function(){delete h.dataset.wait},2500)}}catch(e){}`;
 
 // Geist voor alles: koppen, tekst, labels en cijfers. Eén letter houdt het rustig.
 // Reem Kufi alleen voor de Arabische groet (kufi, net als het logo); niet voorgeladen, want hij staat niet bovenaan.
@@ -21,6 +26,8 @@ export const metadata: Metadata = {
   title: { default: site.seo.title, template: "%s | THOBY3" },
   description: site.seo.description,
   applicationName: "THOBY3",
+  // Geen automatische browservertaling: die vervangt tekst waar React bij moet, en dan bevriest de prijs op de bestelknop.
+  other: { google: "notranslate" },
   openGraph: baseOpenGraph,
   twitter: { card: "summary_large_image" },
   robots: SITE_LIVE ? undefined : { index: false, follow: false },
@@ -30,7 +37,8 @@ export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl" className={`${text.variable} ${kufi.variable} antialiased`}>
+    <html lang="nl" className={`${text.variable} ${kufi.variable} antialiased`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: waitForLanguage }} /></head>
       <body className="min-h-dvh flex flex-col">
         <a href="#inhoud" className="sr-only z-[70] bg-ink px-4 py-3 text-sm text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Naar de inhoud</a>
         <StoreProvider>

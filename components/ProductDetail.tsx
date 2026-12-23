@@ -45,7 +45,7 @@ function Gallery({ product }: { product: Product }) {
         ))}
       </div>
       <div className="relative lg:w-[min(100%,calc((100vh-9rem)*0.75))]">
-        <div ref={track} onScroll={onScroll}
+        <div ref={track} dir="ltr" onScroll={onScroll}
           className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[1.5rem] bg-studio [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:relative lg:block lg:aspect-[3/4] lg:overflow-hidden">
           {product.gallery.map((src, i) => (
             <button key={src} type="button" tabIndex={i === img ? 0 : -1} aria-label={`Vergroot foto ${i + 1} van ${product.name}`}
@@ -56,9 +56,9 @@ function Gallery({ product }: { product: Product }) {
             </button>
           ))}
         </div>
-        {pct > 0 && <span className={`pointer-events-none absolute left-3 top-3 ${BADGE}`}>-{pct}%</span>}
+        {pct > 0 && <span className={`pointer-events-none absolute start-3 top-3 ${BADGE}`}>-{pct}%</span>}
         {product.gallery.length > 1 && (
-          <div className="mt-3 flex justify-center lg:hidden" role="group" aria-label="Kies een foto">
+          <div dir="ltr" className="mt-3 flex justify-center lg:hidden" role="group" aria-label="Kies een foto">
             {product.gallery.map((src, i) => (
               <button key={src} type="button" onClick={() => go(i)} aria-label={`Foto ${i + 1}`} aria-current={i === img || undefined} className="flex h-6 min-w-6 items-center justify-center">
                 <span className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${i === img ? "w-5 bg-ink" : "w-1.5 bg-line-strong"}`} />
@@ -77,7 +77,7 @@ function Gallery({ product }: { product: Product }) {
 function Colorways({ product, query }: { product: Product; query: string }) {
   return (
     <div>
-      <p className="caption">Kleur <span className="ml-2 font-normal text-muted">{product.colors[0].name}</span></p>
+      <p className="caption">Kleur <span className="ms-2 font-normal text-muted">{product.colors[0].name}</span></p>
       <ul className="mt-3 flex gap-3">
         {products.filter(isThobe).map((p) => (
           <li key={p.slug}>
@@ -177,7 +177,7 @@ export function ProductDetail({ product }: { product: Product }) {
             <div className="mt-6 space-y-6 lg:mt-8 lg:space-y-7">
               <Colorways product={product} query={query} />
               <div>
-                <p className="caption">Pasvorm <span className="ml-2 font-normal text-muted">zelfde lengte, twee posturen</span></p>
+                <p className="caption">Pasvorm <span className="ms-2 font-normal text-muted">zelfde lengte, twee posturen</span></p>
                 <div className="mt-3">
                   <FitToggle value={fit} onChange={chooseFit} id="fit-detail" />
                   <p className="mt-2 text-sm leading-snug text-muted" aria-live="polite">{FITS.find((f) => f.id === fit)!.note}</p>
@@ -228,7 +228,7 @@ export function ProductDetail({ product }: { product: Product }) {
               </div>
 
               {/* De geschenkdoos als keuze met foto. Staat in de URL (?box=1), zodat de link vanaf de homepage hem aanzet. */}
-              {!product.soldOut && <label className={`press flex cursor-pointer items-center gap-4 rounded-2xl border p-3 pr-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${giftBox ? "border-ink shadow-[inset_0_0_0_1px_var(--ink)]" : "border-line-strong hover:border-ink"}`}>
+              {!product.soldOut && <label className={`press flex cursor-pointer items-center gap-4 rounded-2xl border p-3 pe-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${giftBox ? "border-ink shadow-[inset_0_0_0_1px_var(--ink)]" : "border-line-strong hover:border-ink"}`}>
                 <input type="checkbox" checked={giftBox} onChange={(e) => setGiftBox(e.target.checked)} className="peer sr-only" />
                 <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl"><Image src="/img/box-sand.jpg" alt="" fill sizes="64px" className="object-cover" /></span>
                 <span className="min-w-0 flex-1 text-sm leading-snug"><span className="block font-medium">In de geschenkdoos <span className="num font-normal text-muted">+ {money(GIFT_BOX_PRICE)}</span></span><span className="text-muted">Matzwart, goudfolie, banderol</span></span>

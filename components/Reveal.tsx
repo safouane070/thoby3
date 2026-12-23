@@ -15,11 +15,11 @@ export function SplitTitle({ first, second }: { first: string; second?: string }
   return (
     <span className="split block">
       {lines.map((line, l) => (
-        <span key={l} className={`block ${l ? "text-muted [.on-dark_&]:text-muted-dark" : ""}`}>
+        <span key={l} data-line={line} className={`block ${l ? "text-muted [.on-dark_&]:text-muted-dark" : ""}`}>
           {line.split(" ").map((word, i) => (
             <span key={i}>
               {i > 0 && " "}
-              <span className="mask-word"><span className="split-word" style={{ "--i": n++ } as CSSProperties}>{word}</span></span>
+              <span className="mask-word"><span data-word className="split-word" style={{ "--i": n++ } as CSSProperties}>{word}</span></span>
             </span>
           ))}
         </span>

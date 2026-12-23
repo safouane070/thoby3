@@ -5,11 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { ArrowLeft, Heart, Lock, Menu, ShoppingBag, X } from "lucide-react";
+import { ArrowLeft, Check, Heart, Lock, Menu, ShoppingBag, X } from "lucide-react";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { Logo } from "./Brand";
 import { useStore } from "./StoreProvider";
+import { FLAGS } from "@/lib/flags";
+import { applyLanguage, setLang, useLang } from "@/lib/language";
 import { getProduct } from "@/lib/products";
+import { LANGS, type Lang } from "@/lib/translate";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 const nav = [
@@ -89,7 +92,7 @@ function HeaderPanel({ label, triggerClass, trigger, width, onOpen, children }: 
       </button>
       {state !== "closed" && (
         <div ref={box} id={id} role="region" aria-label={label}
-          className={`absolute right-0 top-full z-[60] mt-1 origin-top-right rounded-2xl border border-line bg-paper p-4 text-ink shadow-[0_16px_40px_-16px_rgba(11,11,11,0.25)] ${width} ${state === "open" ? "animate-[pop_160ms_var(--ease-out)]" : "animate-[pop_120ms_cubic-bezier(0.23,1,0.32,1)_reverse]"}`}>
+          className={`absolute end-0 top-full z-[60] mt-1 origin-top-right rtl:origin-top-left rounded-2xl border border-line bg-paper p-4 text-ink shadow-[0_16px_40px_-16px_rgba(11,11,11,0.25)] ${width} ${state === "open" ? "animate-[pop_160ms_var(--ease-out)]" : "animate-[pop_120ms_cubic-bezier(0.23,1,0.32,1)_reverse]"}`}>
           {children(close)}
         </div>
       )}
@@ -129,7 +132,33 @@ function Wishlist({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+// eslint-disable-next-line @next/next/no-img-element
+const Flag = ({ lang }: { lang: Lang }) => <img src={FLAGS[lang]} alt="" width={22} height={16} className="h-4 w-[1.375rem] rounded-[3px] object-cover ring-1 ring-line" />;
+
+function LanguageMenu({ onOpen }: { onOpen: () => void }) {
+  const lang = useLang();
+  return (
+    <HeaderPanel label="Taal kiezen" width={fit(13)} triggerClass={ICON_BTN} onOpen={onOpen} trigger={<Flag lang={lang} />}>
+      {(close) => (
+        <ul translate="no" className="-m-2">
+          {LANGS.map(([code, name]) => (
+            <li key={code}>
+              <button type="button" lang={code} aria-current={lang === code || undefined} onClick={() => { setLang(code); close(); }}
+                className="press flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm hover:bg-studio aria-[current]:font-semibold">
+                <Flag lang={code} /> {name} {lang === code && <Check size={15} aria-hidden className="ms-auto" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </HeaderPanel>
+  );
+}
+
 export function Header() {
+  // Hier en niet in het menu: de header staat op elke pagina, ook bij het afrekenen (zonder taalknop).
+  const lang = useLang();
+  useEffect(() => { void applyLanguage(lang); }, [lang]);
   const pathname = usePathname();
   const { count, setDrawerOpen, ready } = useStore();
   const scroll = useSyncExternalStore(subscribeScroll, readScroll, () => "top" as const);
@@ -217,6 +246,10 @@ export function Header() {
     el.style.width = `${target.offsetWidth}px`;
     el.style.opacity = "1";
     if (appearing) requestAnimationFrame(() => { el.style.transitionProperty = ""; });
+    // Andere taal, andere woordbreedte: de pil meet opnieuw.
+    const ro = new ResizeObserver(() => { el.style.transform = `translateX(${target.offsetLeft}px)`; el.style.width = `${target.offsetWidth}px`; });
+    ro.observe(target.closest("ul")!);
+    return () => ro.disconnect();
   }, [active]);
 
   // Afrekenen zonder afleiding: geen aankondiging of menu. Links een echte terugknop (een pijl lees je als "terug"),
@@ -233,7 +266,7 @@ export function Header() {
           <p className="flex items-center gap-1.5 px-2 text-[0.8125rem] text-muted"><Lock size={14} aria-hidden /><span className="max-sm:sr-only">Veilig afrekenen</span></p>
           <button type="button" className={`${ICON_BTN} rounded-full hover:bg-studio`} onClick={() => setDrawerOpen(true)} aria-label={`Winkelwagen aanpassen, ${artikelen(count)}`}>
             <ShoppingBag size={18} />
-            {count > 0 && <span className="num absolute right-1.5 top-2 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-ink px-1 text-[0.6875rem] font-semibold leading-none text-paper ring-2 ring-paper lg:right-0.5 lg:top-0.5">{count}</span>}
+            {count > 0 && <span className="num absolute end-1.5 top-2 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-ink px-1 text-[0.6875rem] font-semibold leading-none text-paper ring-2 ring-paper lg:end-0.5 lg:top-0.5">{count}</span>}
           </button>
         </div>
       </div>
@@ -246,9 +279,9 @@ export function Header() {
       {/* Witte balk, licht doorschijnend: de pagina schuift er zacht onderdoor. */}
       <div className={`border-b border-line text-ink backdrop-blur-xl backdrop-saturate-150 ${menu ? "bg-paper" : "bg-paper/85"}`}>
         <div className="mx-auto max-w-[1440px]">
-          <div className="relative flex h-14 items-center justify-between pl-5 pr-2 lg:pl-10 lg:pr-7">
+          <div className="relative flex h-14 items-center justify-between ps-5 pe-2 lg:ps-10 lg:pe-7">
             <Link href="/" aria-label="THOBY3, naar de homepage" className="inline-flex h-12 items-center">
-              {/* Woordmerk 16-20px hoog (~76-95px breed): past op 320px naast drie 48px-knoppen. Het volledige embleem staat in de footer. */}
+              {/* Woordmerk 16-20px hoog (~76-95px breed): past op 320px naast vier 48px-knoppen. Het volledige embleem staat in de footer. */}
               <Logo className="h-[clamp(1rem,5vw,1.125rem)] text-ink" />
             </Link>
 
@@ -269,11 +302,12 @@ export function Header() {
             </nav>
 
             <div className="flex items-center">
+              <LanguageMenu onOpen={() => setMenu(false)} />
               <Wishlist onOpen={() => setMenu(false)} />
               <button className={ICON_BTN} onClick={() => { setMenu(false); setDrawerOpen(true); }} aria-label={`Winkelwagen, ${artikelen(count)}`}>
                 <ShoppingBag size={18} />
                 {count > 0 && (
-                  <span key={bumped} className="bump num absolute right-1.5 top-2 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-ink px-1 text-[0.6875rem] font-semibold leading-none text-paper ring-2 ring-paper lg:right-0.5 lg:top-0.5">{count}</span>
+                  <span key={bumped} className="bump num absolute end-1.5 top-2 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-ink px-1 text-[0.6875rem] font-semibold leading-none text-paper ring-2 ring-paper lg:end-0.5 lg:top-0.5">{count}</span>
                 )}
               </button>
               <button ref={menuBtn} className={`${ICON_BTN} lg:hidden`} onClick={() => setMenu(!menu)} aria-label={menu ? "Sluit menu" : "Open menu"} aria-expanded={menu} aria-controls="mobiel-menu">

@@ -8,7 +8,7 @@ export type Payment = {
   id: string;
   status: "open" | "pending" | "authorized" | "paid" | "canceled" | "expired" | "failed";
   amount: Amount;
-  metadata: { order: string; phone?: string; mailed?: boolean } | null;
+  metadata: { order: string; phone?: string; lang?: string; mailed?: boolean } | null;
   lines?: { description: string; quantity: number; totalAmount: Amount }[];
   billingAddress?: Address;
   shippingAddress?: Address;

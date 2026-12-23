@@ -45,7 +45,7 @@ export function FabricStory() {
               <Image key={s.image} src={s.image} alt={i === active ? s.alt : ""} fill sizes="45vw"
                 className={`object-cover transition-[opacity,transform,filter] duration-[450ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${i === active ? "scale-100 opacity-100 blur-0" : "scale-[1.04] opacity-0 blur-[4px]"}`} />
             ))}</div>
-            <p className="num absolute bottom-5 left-5 rounded-full bg-board/70 px-3.5 py-1.5 text-sm text-paper backdrop-blur-md" aria-hidden>
+            <p dir="ltr" className="num absolute bottom-5 start-5 rounded-full bg-board/70 px-3.5 py-1.5 text-sm text-paper backdrop-blur-md" aria-hidden>
               {pad(active + 1)} <span className="text-muted-dark">/ {pad(steps.length)}</span>
             </p>
           </div>
@@ -55,7 +55,7 @@ export function FabricStory() {
           <ol aria-label="Eigenschappen van de stof" tabIndex={0} className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:block lg:overflow-visible lg:px-0 lg:pb-0">
             {steps.map((s, i) => (
               <li key={s.label} ref={(el) => { items.current[i] = el; }} data-i={i}
-                className="w-[80%] max-w-[22rem] shrink-0 snap-start scroll-ml-5 lg:flex lg:w-auto lg:max-w-none lg:min-h-[45svh] lg:flex-col lg:justify-center">
+                className="w-[80%] max-w-[22rem] shrink-0 snap-start scroll-ms-5 lg:flex lg:w-auto lg:max-w-none lg:min-h-[45svh] lg:flex-col lg:justify-center">
                 <div className="relative mb-5 aspect-[4/5] overflow-hidden rounded-2xl lg:hidden">
                   <Image src={s.image} alt={s.alt} fill sizes="80vw" className="object-cover" />
                 </div>

@@ -19,6 +19,16 @@ Alle teksten, foto's en producten staan in `content/*.json` en zijn te bewerken 
 Afrekenen rekent met precies deze prijzen en verzendkosten (`lib/order.ts`, ook op de server): wat de browser stuurt,
 wordt nooit vertrouwd. Is iets op, zet dan **Uitverkocht** aan.
 
+## Talen
+
+De vlag in de header zet de site in het Engels, Duits, Frans, Spaans of Arabisch. De vertalingen staan in `i18n/*.json`, met de Nederlandse tekst als sleutel.
+
+- **Tekst gewijzigd in het CMS?** Dan klopt de sleutel niet meer en blijft die ene tekst Nederlands. De build meldt welke ("tekst(en) zonder vertaling"); zet de nieuwe tekst als sleutel in alle vijf de bestanden.
+- **`{}`** in een sleutel is een invulplek (`Verwijder {}`); in de vertaling heten ze `{1}`, `{2}`…
+- `npm test` bewaakt dat alle talen dezelfde teksten hebben en dat prijzen, dagen en maten gelijk zijn aan het Nederlands.
+- Ook de betaalpagina van Mollie en de ordermail aan de klant volgen de gekozen taal. De winkel krijgt de mail in het Nederlands.
+- Geen Google Translate: dat vervangt tekst waar React bij moet, en dan bevriest de prijs op de bestelknop.
+
 ## Afrekenen (Mollie)
 
 1. `/afrekenen` toont adres, betaalmethodes en kaartvelden in de eigen stijl. Welke methodes er staan, vraagt

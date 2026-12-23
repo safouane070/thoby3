@@ -1,6 +1,7 @@
 // POST /api/checkout: rekent de winkelwagen opnieuw uit met de prijzen uit content/*.json (nooit die van de browser),
 // maakt een Mollie-betaling met de gekozen methode en geeft terug waar de klant heen moet (bank, PayPal, 3-D Secure…).
 import { buildOrder } from "../../lib/order";
+import { isLang, mollieLocale } from "../../lib/translate";
 import { amount, json, mollie, type Address, type Ctx, type Payment } from "../_mollie";
 
 const text = (v: unknown, max = 100) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -36,12 +37,12 @@ export async function onRequestPost({ request, env }: Ctx) {
       description: `THOBY3 bestelling ${number}`,
       method, ...(cardToken && { cardToken }),
       lines, billingAddress: address, shippingAddress: address,
-      locale: "nl_NL",
+      locale: mollieLocale(b.lang),
       redirectUrl: `${origin}/afrekenen/bedankt`,
       cancelUrl: `${origin}/afrekenen`,
       // Mollie kan localhost niet bereiken (en weigert het); lokaal test je de webhook met de hand (zie README).
       ...(!/localhost|127\.0\.0\.1/.test(origin) && { webhookUrl: `${origin}/api/mollie-webhook` }),
-      metadata: { order: number, phone: text(b.phone, 30) || undefined },
+      metadata: { order: number, phone: text(b.phone, 30) || undefined, lang: isLang(b.lang) ? b.lang : undefined },
     });
     const thanks = `${origin}/afrekenen/bedankt?id=${payment.id}`;
     // Mollie zet zelf geen betaal-ID in de terugkeer-URL; pas na het aanmaken weten we het.

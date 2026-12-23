@@ -41,7 +41,7 @@ export function CartDrawer() {
           <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-black/15 md:hidden" />
           <div className="flex items-center justify-between border-b border-line px-6 py-3 md:py-4">
             <Drawer.Title className="display text-xl">Winkelwagen <span className="text-sm font-normal text-taupe">({count})</span></Drawer.Title>
-            <Drawer.Close aria-label="Sluit winkelwagen" className="press -mr-3 flex h-12 w-12 items-center justify-center md:-mr-2 md:h-10 md:w-10"><X size={20} /></Drawer.Close>
+            <Drawer.Close aria-label="Sluit winkelwagen" className="press -me-3 flex h-12 w-12 items-center justify-center md:-me-2 md:h-10 md:w-10"><X size={20} /></Drawer.Close>
           </div>
           <Drawer.Description className="sr-only">Je geselecteerde producten, cadeau en verzending.</Drawer.Description>
 
@@ -90,7 +90,7 @@ export function CartDrawer() {
                   {giftUnlocked && GIFTS.map((g) => (
                     <m.li key={g.slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2 }} className="flex items-center gap-4 py-4">
                       <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-studio"><Image src={g.images.primary} alt="" fill sizes="56px" className="object-cover mix-blend-multiply" /></div>
-                      <div className="flex-1"><p className="text-sm font-medium leading-tight">{g.name}{giftSets > 1 && <span className="num ml-1.5 text-sm text-taupe">× {giftSets}</span>}</p><p className="text-xs text-taupe">Cadeau bij je thobe</p></div>
+                      <div className="flex-1"><p className="text-sm font-medium leading-tight">{g.name}{giftSets > 1 && <span className="num ms-1.5 text-sm text-taupe">× {giftSets}</span>}</p><p className="text-xs text-taupe">Cadeau bij je thobe</p></div>
                       <p className="text-xs font-medium">Gratis</p>
                     </m.li>
                   ))}

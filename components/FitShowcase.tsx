@@ -20,16 +20,16 @@ function FitColumn({ fit, size, align }: { fit: Fit; size: string; align: "left"
   const href = `/product/${home.hero.featuredProduct}?${new URLSearchParams({ fit, size })}`;
   const rows = [["Borst", s.chest[fit]], ["Schouders", s.shoulders[fit]], ["Mouw", s.sleeve[fit]]] as const;
   return (
-    <div className={`flex flex-col ${align === "right" ? "lg:items-end lg:text-right" : ""}`}>
+    <div className={`flex h-full flex-col ${align === "right" ? "lg:items-end lg:text-right" : ""}`}>
       <p className="display text-[clamp(1.75rem,3vw,2.5rem)]">{sizeCode(s.label, fit)} <span className="block text-muted sm:inline">{f.label}</span></p>
       <p className="mt-2 hidden max-w-[30ch] text-sm leading-relaxed text-muted sm:block">{f.note}</p>
       {/* Drie kolommen pas vanaf xl: daaronder is de kolom naast de tekening te smal en loopt "Schouders" in "Mouw". */}
       {HAS_MEASUREMENTS && (
-        <dl className="mt-5 w-full max-w-[18rem] border-y border-line-strong text-left xl:grid xl:grid-cols-3">
+        <dl className="mt-5 w-full max-w-[18rem] border-y border-line-strong text-start xl:grid xl:grid-cols-3">
           {rows.map(([k, v]) => (
-            <div key={k} className="flex items-baseline justify-between border-line py-2 [&:not(:first-child)]:border-t xl:block xl:py-3 xl:[&:not(:first-child)]:border-l xl:[&:not(:first-child)]:border-t-0 xl:[&:not(:first-child)]:pl-3">
+            <div key={k} className="flex items-baseline justify-between border-line py-2 [&:not(:first-child)]:border-t xl:block xl:py-3 xl:[&:not(:first-child)]:border-l xl:[&:not(:first-child)]:border-t-0 xl:[&:not(:first-child)]:ps-3">
               <dt className="text-sm text-muted">{k}</dt>
-              <dd className="num text-xl font-medium xl:text-2xl">{v}<span className="ml-0.5 text-sm font-normal text-muted">cm</span></dd>
+              <dd className="num text-xl font-medium xl:text-2xl">{v}<span className="ms-0.5 text-sm font-normal text-muted">cm</span></dd>
             </div>
           ))}
         </dl>
@@ -83,7 +83,7 @@ export function FitShowcase() {
 
         {/* Het werkblad: tekening in het midden, de maten van elke pasvorm aan zijn eigen kant. */}
         {/* Zonder maten in het CMS geen tekening op schaal (die zou op 0 cm instorten): dan alleen de twee pasvormen. */}
-        <div className={`mt-10 grid items-start gap-8 rounded-[1.75rem] bg-studio p-5 sm:p-8 lg:mt-14 lg:gap-6 lg:p-12 ${HAS_MEASUREMENTS ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_minmax(0,1fr)]" : "lg:grid-cols-2"}`}>
+        <div className={`mt-10 grid gap-8 rounded-[1.75rem] bg-studio p-5 sm:p-8 lg:mt-14 lg:gap-6 lg:p-12 ${HAS_MEASUREMENTS ? "items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_minmax(0,1fr)]" : "lg:grid-cols-2"}`}>
           {HAS_MEASUREMENTS && (
             <div className="relative lg:order-2">
               <p className="caption text-center text-muted" aria-live="polite"><span className="num">{s.length} cm</span> · zelfde lengte</p>
@@ -103,25 +103,25 @@ export function FitShowcase() {
             <Accordion.Root type="single" collapsible className="mt-10 border-t border-line-strong lg:mt-20 lg:max-w-[calc(50%-2.5rem)]">
               <Accordion.Item value="tabel" className="group">
                 <Accordion.Header>
-                  <Accordion.Trigger className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-6 py-4 text-left font-medium">
+                  <Accordion.Trigger className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-6 py-4 text-start font-medium">
                     Volledige maattabel <span className="font-normal text-muted">alle maten, in cm</span>
-                    <span aria-hidden className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-studio transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[state=open]:rotate-45 group-data-[state=open]:bg-ink group-data-[state=open]:text-paper"><Plus size={14} /></span>
+                    <span aria-hidden className="ms-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-studio transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[state=open]:rotate-45 group-data-[state=open]:bg-ink group-data-[state=open]:text-paper"><Plus size={14} /></span>
                   </Accordion.Trigger>
                 </Accordion.Header>
                 <Accordion.Content className="faq-content overflow-hidden">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-start text-sm">
                 <caption className="sr-only">Maattabel in centimeters, plat gemeten</caption>
                 <thead>
                   <tr className="caption border-b border-line-strong text-muted">
-                    <th className="py-2.5 pl-2 pr-2 font-medium">Maat</th>
-                    <th className="py-2.5 pr-2 font-medium">Borst</th><th className="py-2.5 pr-2 font-medium">Schouder</th>
-                    <th className="py-2.5 pr-2 font-medium">Mouw</th><th className="py-2.5 pr-2 font-medium">Lengte</th>
+                    <th className="py-2.5 ps-2 pe-2 font-medium">Maat</th>
+                    <th className="py-2.5 pe-2 font-medium">Borst</th><th className="py-2.5 pe-2 font-medium">Schouder</th>
+                    <th className="py-2.5 pe-2 font-medium">Mouw</th><th className="py-2.5 pe-2 font-medium">Lengte</th>
                   </tr>
                 </thead>
                 {SIZES.map((x) => (
                   <tbody key={x.label} className="num text-base">
                     <tr className="border-b border-line">
-                      <th scope="rowgroup" colSpan={5} className="pb-1.5 pl-2 pt-4 text-left text-xs font-medium text-muted">
+                      <th scope="rowgroup" colSpan={5} className="pb-1.5 ps-2 pt-4 text-start text-xs font-medium text-muted">
                         Maat {x.label} · voor {x.bodyHeight}
                       </th>
                     </tr>
@@ -130,12 +130,12 @@ export function FitShowcase() {
                       return (
                         <tr key={f} onClick={() => { setSize(x.label); setFit(f); }}
                           className={`cursor-pointer border-b transition-colors duration-200 ${on ? "bg-ink text-paper" : "[@media(hover:hover)]:hover:bg-studio"} ${f === "broad" ? "border-line-strong" : "border-line"}`}>
-                          <th scope="row" className="py-1 pl-0 pr-2 font-semibold">
+                          <th scope="row" className="py-1 ps-0 pe-2 font-semibold">
                             {/* De rij is klikbaar met de muis; de knop maakt dezelfde keuze bereikbaar met toetsenbord en schermlezer. */}
-                            <button type="button" aria-pressed={on} onClick={(e) => { e.stopPropagation(); setSize(x.label); setFit(f); }} className="min-h-10 px-2 text-left font-semibold">{sizeCode(x.label, f)}</button>
+                            <button type="button" aria-pressed={on} onClick={(e) => { e.stopPropagation(); setSize(x.label); setFit(f); }} className="min-h-10 px-2 text-start font-semibold">{sizeCode(x.label, f)}</button>
                           </th>
-                          <td className="py-2.5 pr-2">{x.chest[f]}</td><td className="py-2.5 pr-2">{x.shoulders[f]}</td>
-                          <td className="py-2.5 pr-2">{x.sleeve[f]}</td><td className="py-2.5 pr-2">{x.length}</td>
+                          <td className="py-2.5 pe-2">{x.chest[f]}</td><td className="py-2.5 pe-2">{x.shoulders[f]}</td>
+                          <td className="py-2.5 pe-2">{x.sleeve[f]}</td><td className="py-2.5 pe-2">{x.length}</td>
                         </tr>
                       );
                     })}

@@ -126,6 +126,15 @@ for (const [k, label] of [["name", "Bedrijfsnaam"], ["kvk", "KvK-nummer"], ["btw
     if (process.env.SITE_LIVE === "true") fail(msg); else console.warn(`! ${msg}`);
   }
 
+// Vertalingen (i18n/*.json, sleutel = de Nederlandse tekst): een gewijzigde tekst valt terug op Nederlands. Geen fout, wel een seintje.
+const en = JSON.parse(fs.readFileSync(path.join(root, "i18n/en.json"), "utf8"));
+const NOT_TEXT = new Set(["image", "imageHeld", "url", "slug", "product", "featuredProduct", "images", "gallery", "hex", "score", "date", "icon", "contact", "country", "days", "sizes", "kind", "id", "field", "company", "seo", "body"]);
+const texts = (v, key) => NOT_TEXT.has(key) || !v ? [] : typeof v === "string" ? [v] : typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => texts(x, k)) : [];
+const legalText = read("legal.json").flatMap((p) => p.body.replace(/&amp;/g, "&").split(/<[^>]+>/));
+const untranslated = [...new Set([home, shop, site, products.map((p) => ({ ...p, name: "" })), read("reviews.json").map((r) => r.text), read("legal.json"), legalText].flatMap((v) => texts(v)))]
+  .map((s) => s.replace(/\s+/g, " ").trim()).filter((s) => /[a-z]{3}/i.test(s) && !Object.hasOwn(en, s) && !/^\d+-\d+ werkdagen$/.test(s));
+if (untranslated.length) console.warn(`! ${untranslated.length} tekst(en) zonder vertaling (blijven Nederlands in de andere talen):\n  - ${untranslated.map((s) => s.slice(0, 90)).join("\n  - ")}`);
+
 if (errors.length) {
   console.error(`\nDe inhoud heeft ${errors.length} fout(en); de site is niet opnieuw gepubliceerd:\n- ${errors.join("\n- ")}\n`);
   process.exit(1);

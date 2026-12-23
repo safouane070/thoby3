@@ -38,7 +38,7 @@ export function BoxSection() {
 
         <div className="relative pb-10 lg:pb-24">
           <div className="overflow-hidden rounded-[1.75rem]"><LidReveal src={box.image} alt={box.imageAlt} /></div>
-          <Parallax distance={-120} className="absolute -bottom-2 left-4 w-[40%] max-w-[16rem] lg:-left-10">
+          <Parallax distance={-120} className="absolute -bottom-2 start-4 w-[40%] max-w-[16rem] lg:-start-10">
             <div className="relative aspect-square overflow-hidden rounded-2xl bg-studio shadow-[0_30px_60px_-24px_rgba(11,11,11,0.45)] ring-[6px] ring-paper">
               <Image src={box.imageHeld} alt={box.imageHeldAlt} fill sizes="(min-width:1024px) 16rem, 40vw" className="object-cover" />
             </div>

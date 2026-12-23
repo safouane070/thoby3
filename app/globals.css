@@ -377,6 +377,7 @@ svg.lucide {
   color: var(--muted-strong);
 }
 .legal h2 {
+  hyphens: auto;
   margin: 3rem 0 1rem;
   font-size: 1.75rem;
   font-weight: 600;
@@ -397,7 +398,7 @@ svg.lucide {
 }
 .legal ul,
 .legal ol {
-  padding-left: 1.25rem;
+  padding-inline-start: 1.25rem;
   list-style: disc;
 }
 .legal a {
@@ -412,8 +413,9 @@ svg.lucide {
 .legal th,
 .legal td {
   border-bottom: 1px solid var(--line);
-  padding: 0.6rem 0.5rem 0.6rem 0;
-  text-align: left;
+  padding-block: 0.6rem;
+  padding-inline-end: 0.5rem;
+  text-align: start;
 }
 .legal th {
   font-weight: 600;
@@ -484,6 +486,35 @@ svg.lucide {
   .marquee {
     overflow-x: auto;
   }
+}
+
+/* Wacht op de woordenlijst van een eerder gekozen taal (script in app/layout.tsx). */
+html[data-wait] body {
+  visibility: hidden;
+}
+
+/* Arabisch: van rechts naar links. Links/rechts in de componenten is al logisch (start/end); dit is wat overblijft. */
+html[lang="ar"] {
+  /* "Geist Fallback" (Arial) zou anders het Arabisch tekenen; de systeemletters van telefoon en computer zijn mooier. */
+  --face-text: "Geist", system-ui, "Segoe UI", Tahoma;
+}
+/* Ruimere regels: harakat en uitlopers vielen buiten het masker. */
+html[lang="ar"] .display {
+  line-height: 1.35 !important;
+}
+/* Negatieve letterafstand trekt verbonden Arabische letters stuk. */
+html[lang="ar"] body * {
+  letter-spacing: 0 !important;
+}
+[dir="rtl"] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right, .lucide-chevron-right) {
+  transform: scaleX(-1);
+}
+/* De band schuift naar links en heeft daarvoor een ltr-baan nodig; de tekst erin blijft Arabisch. */
+[dir="rtl"] .marquee {
+  direction: ltr;
+}
+[dir="rtl"] .marquee :is(li, span) {
+  direction: rtl;
 }
 
 /* Mollie-kaartvelden (iframes): rand en focus op onze container, gelijk aan de gewone velden op /afrekenen. */

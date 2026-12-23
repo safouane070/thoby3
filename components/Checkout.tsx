@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ChevronDown, Lock } from "lucide-react";
 import { COUNTRIES, buildOrder } from "@/lib/order";
+import { useLang } from "@/lib/language";
 import { eur, getProduct, products } from "@/lib/products";
+import { mollieLocale } from "@/lib/translate";
 import { ProductCard } from "./ProductCard";
 import { useStore } from "./StoreProvider";
 
@@ -50,7 +52,8 @@ function Field({ id, label, className = "", ...input }: { id: string; label: str
   return (
     <div className={className}>
       <label htmlFor={id} className={LABEL}>{label}</label>
-      <input id={id} name={id} className={FIELD} {...input} />
+      {/* Adressen en nummers lezen altijd van links naar rechts, ook in het Arabisch. */}
+      <input id={id} name={id} dir={["email", "phone", "postalCode", "houseNumber"].includes(id) ? "ltr" : undefined} className={FIELD} {...input} />
     </div>
   );
 }
@@ -117,6 +120,7 @@ function CardFields({ mollie }: { mollie: MollieJs }) {
 
 export function Checkout() {
   const { lines, ready, setDrawerOpen } = useStore();
+  const lang = useLang();
   const [country, setCountry] = useState("NL");
   const [lookup, setLookup] = useState<Lookup>("");
   const [methods, setMethods] = useState<Method[] | null>(null);
@@ -137,7 +141,7 @@ export function Checkout() {
   useEffect(() => {
     if (!total) return;
     let alive = true;
-    fetch(`/api/methods?amount=${total}&country=${country}`).then((r) => r.json()).then((d) => {
+    fetch(`/api/methods?amount=${total}&country=${country}&lang=${lang}`).then((r) => r.json()).then((d) => {
       if (!alive) return;
       if (d.error || !Array.isArray(d.methods)) return setMethodsError(d.error || "Betaalmethodes laden lukt nu even niet. Ververs de pagina.");
       setMethodsError("");
@@ -146,18 +150,18 @@ export function Checkout() {
       if (d.methods.some((x: Method) => x.id === "creditcard")) setCard((c) => c ?? { profileId: d.profileId, testmode: d.testmode });
     }, () => alive && setMethodsError("Betaalmethodes laden lukt nu even niet. Ververs de pagina."));
     return () => { alive = false; };
-  }, [total, country]);
+  }, [total, country, lang]);
 
   // Mollie's kaartscript één keer laden, los van het ophalen van de methodes (dat gebeurt bij elk ander bedrag of land).
   useEffect(() => {
     if (!card) return;
     let alive = true;
     loadMollie().then(
-      () => { if (alive && window.Mollie) setMollie(window.Mollie(card.profileId, { locale: "nl_NL", testmode: card.testmode })); },
+      () => { if (alive && window.Mollie) setMollie(window.Mollie(card.profileId, { locale: mollieLocale(lang), testmode: card.testmode })); },
       () => { mollieScript = undefined; if (alive) setCardError("De kaartvelden laden nu even niet. Kies een andere betaalmethode of ververs de pagina."); },
     );
     return () => { alive = false; };
-  }, [card]);
+  }, [card, lang]);
 
   async function pay(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -178,7 +182,7 @@ export function Checkout() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), lines, method, cardToken }),
+        body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), lines, method, cardToken, lang }),
       });
       const data: { error?: string; redirect?: string } = await res.json().catch(() => ({}));
       // Zonder doel-URL (of met een fout zonder tekst) nooit "ergens heen": dan een melding die zegt wat je kunt doen.
@@ -240,10 +244,10 @@ export function Checkout() {
             <div>
               <label htmlFor="country" className={LABEL}>Land</label>
               <div className="relative">
-                <select id="country" name="country" value={country} onChange={(e) => setCountry(e.target.value)} autoComplete="country" className={`${FIELD} appearance-none pr-10`}>
+                <select id="country" name="country" value={country} onChange={(e) => setCountry(e.target.value)} autoComplete="country" className={`${FIELD} appearance-none pe-10`}>
                   {COUNTRIES.map((c) => <option key={c.country} value={c.country}>{c.name}</option>)}
                 </select>
-                <ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                <ChevronDown size={16} aria-hidden className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2" />
               </div>
             </div>
             <Field id="phone" label="Telefoon (optioneel)" type="tel" autoComplete="tel" inputMode="tel" />
@@ -314,7 +318,7 @@ export function Checkout() {
                     <li key={`${l.name}${l.detail}`} className="flex items-center gap-4 py-4">
                       <div className="relative h-16 w-12 shrink-0">
                         <span className="absolute inset-0 overflow-hidden rounded-lg bg-paper">{p && <Image src={p.images.primary} alt="" fill sizes="48px" className="object-cover mix-blend-multiply" />}</span>
-                        <span className="num absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[11px] text-paper ring-2 ring-studio">{l.qty}</span>
+                        <span className="num absolute -end-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[11px] text-paper ring-2 ring-studio">{l.qty}</span>
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="font-medium leading-tight">{l.name}</p>

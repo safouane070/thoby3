@@ -36,7 +36,7 @@ export function Reviews({ items, id = "reviews", className = "" }: { items: Revi
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={className}>
       <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-6 px-5 md:flex-row md:items-end lg:px-10">
-        <h2 id={`${id}-title`} className="display text-[clamp(2.25rem,4.4vw,3.75rem)] md:mr-auto"><SplitTitle first={summary.title} second={summary.titleSecond} /></h2>
+        <h2 id={`${id}-title`} className="display text-[clamp(2.25rem,4.4vw,3.75rem)] md:me-auto"><SplitTitle first={summary.title} second={summary.titleSecond} /></h2>
         <Reveal>
           {summary.url ? (
             <a href={summary.url} target="_blank" rel="noopener noreferrer" className="group flex items-end gap-4">
@@ -60,7 +60,7 @@ export function Reviews({ items, id = "reviews", className = "" }: { items: Revi
             {row.map((r, i) => {
               const p = r.product ? getProduct(r.product) : undefined;
               return (
-                <li key={i} className="mr-4 flex w-[20rem] shrink-0 flex-col rounded-2xl bg-studio p-6 sm:w-[24rem] sm:p-7">
+                <li key={i} className="me-4 flex w-[20rem] shrink-0 flex-col rounded-2xl bg-studio p-6 sm:w-[24rem] sm:p-7">
                   <Stars rating={r.rating} size={13} />
                   <blockquote className="mb-6 mt-4 text-[1.0625rem] leading-relaxed">“{r.text}”</blockquote>
                   <p className="mt-auto flex items-center gap-3 text-sm">

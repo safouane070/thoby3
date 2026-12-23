@@ -20,7 +20,7 @@ const band = ["Satijnkatoen", "Slank en breed", "Zelfde lengte", "Acht maten", "
 /** Woorden die elk uit een masker omhoog schuiven, met een oplopende vertraging. */
 function Words({ text, from }: { text: string; from: number }) {
   return text.split(" ").map((w, i) => (
-    <span key={i}>{i > 0 && " "}<span className="mask-word"><span className="hero-word" style={{ animationDelay: `${from + i * 70}ms` }}>{w}</span></span></span>
+    <span key={i}>{i > 0 && " "}<span className="mask-word"><span data-word className="hero-word" style={{ animationDelay: `${from + i * 70}ms` }}>{w}</span></span></span>
   ));
 }
 
@@ -59,8 +59,8 @@ export function Hero() {
             </a>
           )}
           <h1 id="hero-title" className="display mt-5 text-[clamp(2.125rem,10.4vw,2.75rem)] !leading-[0.98] !tracking-[-0.045em] sm:text-[clamp(2.75rem,5.4vw,5rem)] lg:mt-6">
-            <span className="block"><Words text={content.title} from={120} /></span>
-            <span className="block text-muted"><Words text={content.titleSecond} from={120 + titleWords * 70} /></span>
+            <span data-line={content.title} className="block"><Words text={content.title} from={120} /></span>
+            <span data-line={content.titleSecond} className="block text-muted"><Words text={content.titleSecond} from={120 + titleWords * 70} /></span>
           </h1>
         </div>
 
@@ -83,20 +83,20 @@ export function Hero() {
             <Parallax distance={90} scale={1.1} className="absolute inset-0">
               <Image src={content.image} alt={content.imageAlt} fill fetchPriority="high" loading="eager" sizes="(min-width:768px) 50vw, 100vw" className="object-cover object-top" />
             </Parallax>
-            <figcaption style={rise(6)} className="rise absolute bottom-4 left-4 flex items-center gap-3 rounded-full bg-paper/85 py-2 pl-4 pr-2 text-sm shadow-[0_8px_24px_-12px_rgba(11,11,11,0.3)] backdrop-blur-md">
+            <figcaption style={rise(6)} className="rise absolute bottom-4 start-4 flex items-center gap-3 rounded-full bg-paper/85 py-2 ps-4 pe-2 text-sm shadow-[0_8px_24px_-12px_rgba(11,11,11,0.3)] backdrop-blur-md">
               <span><span className="font-semibold">{product.name}</span> <span className="text-muted">· {product.colors[0]?.name}</span></span>
               <Link href={`/product/${product.slug}`} aria-label={`Bekijk ${product.name}`} className="press flex h-8 w-8 items-center justify-center rounded-full bg-ink text-paper">
                 <ArrowRight size={14} aria-hidden />
               </Link>
             </figcaption>
           </figure>
-          <div style={rise(7)} className="rise absolute -top-6 right-3 lg:-left-14 lg:right-auto lg:top-16"><Badge /></div>
+          <div style={rise(7)} className="rise absolute -top-6 end-3 lg:-start-14 lg:end-auto lg:top-16"><Badge /></div>
         </div>
       </div>
 
       <Marquee seconds={30} label="THOBY3 in het kort" className="border-y border-line py-5 lg:py-6">
         {band.map((t) => (
-          <span key={t} className="flex items-center gap-8 pr-8 text-[clamp(1.25rem,2.4vw,2rem)] font-semibold tracking-[-0.03em] whitespace-nowrap lg:gap-12 lg:pr-12">
+          <span key={t} className="flex items-center gap-8 pe-8 text-[clamp(1.25rem,2.4vw,2rem)] font-semibold tracking-[-0.03em] whitespace-nowrap lg:gap-12 lg:pe-12">
             {t} <span aria-hidden><Emblem className="h-[0.9em] w-auto text-gold" /></span>
           </span>
         ))}
