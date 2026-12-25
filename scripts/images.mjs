@@ -26,7 +26,7 @@ for (const file of fs.readdirSync(src).sort()) {
   for (const w of widths) {
     const target = path.join(out, `${base}-${w}.${hash}.webp`);
     if (fs.existsSync(target)) continue;
-    await sharp(input).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 80 }).toFile(target);
+    await sharp(input).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 80, effort: 6 }).toFile(target);
     made++;
   }
 }

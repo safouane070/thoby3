@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AnimatePresence, m } from "framer-motion";
 import { ArrowLeft, Check, ChevronDown, Heart, Lock, Menu, ShoppingBag, X } from "lucide-react";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { Logo } from "./Brand";
@@ -13,6 +12,7 @@ import { FLAGS } from "@/lib/flags";
 import { applyLanguage, setLang, useLang } from "@/lib/language";
 import { getProduct } from "@/lib/products";
 import { LANGS, type Lang } from "@/lib/translate";
+import { useExit } from "@/lib/use-exit";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 const nav = [
@@ -25,17 +25,24 @@ const nav = [
 
 // Bovenaan: alles zichtbaar. Omlaag scrollen: de hele balk schuift weg. Omhoog: de balk komt terug, zonder aankondiging.
 // Externe bron (scrollpositie) zonder effect of extra render bij laden; 6px drempel tegen trillen.
-const subscribeScroll = (cb: () => void) => { window.addEventListener("scroll", cb, { passive: true }); return () => window.removeEventListener("scroll", cb); };
 let lastY = 0;
 let scrollState: "top" | "up" | "down" = "top";
-const readScroll = () => {
+const updateScroll = () => {
   const y = window.scrollY;
   if (y <= 8) scrollState = "top";
   else if (Math.abs(y - lastY) > 6) scrollState = y > lastY && y > 400 ? "down" : "up";
-  else return scrollState;
+  else return;
   lastY = y;
-  return scrollState;
 };
+// Alleen meten bij het scrollen zelf (en één keer in het eerste frame, voor een herlaad halverwege de pagina). React vraagt
+// de stand bij elke render op; las die dan scrollY, dan moest de browser midden in het laden de hele pagina doorrekenen.
+const subscribeScroll = (cb: () => void) => {
+  const onScroll = () => { updateScroll(); cb(); };
+  const first = requestAnimationFrame(onScroll);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => { cancelAnimationFrame(first); window.removeEventListener("scroll", onScroll); };
+};
+const readScroll = () => scrollState;
 
 const artikelen = (n: number) => `${n} ${n === 1 ? "artikel" : "artikelen"}`;
 // Laatst bekeken winkelpagina (met maatkeuze in de query), voor "Verder winkelen" bij het afrekenen. In geheugen:
@@ -176,6 +183,8 @@ export function Header() {
   const [spy, setSpy] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
+  const menuShown = useExit(menu, 100);
+  const menuFade = "opacity-0 transition-opacity duration-100";
   const menuBtn = useRef<HTMLButtonElement>(null);
   const prev = useRef(count);
   const wasReady = useRef(ready);
@@ -243,8 +252,8 @@ export function Header() {
   const onProduct = pathname.startsWith("/product/") && !!getProduct(pathname.split("/")[2] ?? "");
   const active = hover ?? (onProduct ? "collectie" : pathname === "/" ? spy : null);
 
-  // Eén pil die meeschuift naar het actieve item, in CSS (transform en breedte): zo hoeft de zware layout-engine van
-  // Framer niet mee. Verschijnt op zijn plek en schuift alleen tussen items.
+  // Eén pil die meeschuift naar het actieve item, in CSS (transform en breedte), zonder animatiebibliotheek.
+  // Verschijnt op zijn plek en schuift alleen tussen items.
   const pill = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = pill.current;
@@ -328,27 +337,20 @@ export function Header() {
             </div>
           </div>
 
-          <AnimatePresence>
-            {menu && (
-              <m.nav
-                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }} id="mobiel-menu" className="max-h-[calc(100dvh-5.875rem)] overflow-y-auto overscroll-contain border-t border-line px-5 pb-6 pt-2 lg:hidden" aria-label="Mobiel menu"
-              >
-                {nav.map((n) => (
-                  <Link key={n.id} href={n.href} onClick={() => setMenu(false)} className="display block border-b border-line py-3.5 text-2xl last:border-0">{n.label}</Link>
-                ))}
-              </m.nav>
-            )}
-          </AnimatePresence>
+          {menuShown && (
+            <nav id="mobiel-menu" className={`${menu ? "animate-[menu-in_200ms_var(--ease-out)]" : menuFade} max-h-[calc(100dvh-5.875rem)] overflow-y-auto overscroll-contain border-t border-line px-5 pb-6 pt-2 lg:hidden`} aria-label="Mobiel menu">
+              {nav.map((n) => (
+                <Link key={n.id} href={n.href} onClick={() => setMenu(false)} className="display block border-b border-line py-3.5 text-2xl last:border-0">{n.label}</Link>
+              ))}
+            </nav>
+          )}
         </div>
       </div>
       {/* Onder het menu: de pagina gedimd; een tik erop sluit het menu. */}
-      <AnimatePresence>
-        {menu && (
-          <m.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.2 }}
-            onClick={() => setMenu(false)} className="absolute inset-x-0 top-full h-[100dvh] bg-board/30 lg:hidden" />
-        )}
-      </AnimatePresence>
+      {menuShown && (
+        <div aria-hidden onClick={() => setMenu(false)}
+          className={`${menu ? "animate-[fade_200ms_ease-out]" : menuFade} absolute inset-x-0 top-full h-[100dvh] bg-board/30 lg:hidden`} />
+      )}
     </header>
   );
 }

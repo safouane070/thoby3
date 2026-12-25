@@ -4,18 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
 import { Bell, Heart, Plus, X } from "lucide-react";
 import { BLUR, FITS, SIZES, discountPct, isThobe, sizeCode, whatsapp, type Fit, type Product } from "@/lib/products";
 import { Price } from "./Price";
 import { useStore } from "./StoreProvider";
 import { useAfterPaint } from "@/lib/after-paint";
+import { useExit } from "@/lib/use-exit";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 // Vaul hoort niet in de eerste bundel: de maat-sheet laadt pas bij de eerste tik op "Kies je maat".
 const SizeSheet = dynamic(() => import("./SizeSheet").then((m) => m.SizeSheet), { ssr: false });
 
-function SizePicker({ product, onClose }: { product: Product; onClose: () => void }) {
+function SizePicker({ product, open, onClose }: { product: Product; open: boolean; onClose: () => void }) {
   const { add, pref } = useStore();
   // Begint op jouw bewaarde pasvorm; jouw maat staat gemarkeerd.
   const [fit, setFit] = useState<Fit>(pref.fit ?? "slim");
@@ -23,11 +23,8 @@ function SizePicker({ product, onClose }: { product: Product; onClose: () => voi
   const [size, setSize] = useState(pref.size ?? "");
   return (
     // Groeit uit de knop onderin (origin onder), met de volledige transform-string zodat hij op de compositor draait.
-    <m.div
-      initial={{ opacity: 0, transform: "translateY(8px) scale(0.97)" }} animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
-      exit={{ opacity: 0, transform: "translateY(4px) scale(0.98)", transition: { duration: 0.12 } }}
-      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-      className="absolute inset-x-2 bottom-2 z-20 origin-bottom rounded-2xl border border-line bg-paper/90 p-3 text-ink shadow-[0_16px_40px_-16px_rgba(11,11,11,0.35)] backdrop-blur-xl"
+    <div
+      className={`${open ? "animate-[picker-in_200ms_var(--ease-out)]" : "pointer-events-none opacity-0 [transform:translateY(4px)_scale(0.98)] transition-[opacity,transform] duration-[120ms]"} absolute inset-x-2 bottom-2 z-20 origin-bottom rounded-2xl border border-line bg-paper/90 p-3 text-ink shadow-[0_16px_40px_-16px_rgba(11,11,11,0.35)] backdrop-blur-xl`}
     >
       {/* Kop, pasvorm en maten elk op een eigen rij: past ook in een halve kaart op een telefoon van 320px. */}
       <div className="-mt-1 mb-1.5 flex items-center justify-between">
@@ -53,7 +50,7 @@ function SizePicker({ product, onClose }: { product: Product; onClose: () => voi
         className="press btn-primary tag mt-1.5 min-h-11 w-full !text-[0.8125rem] disabled:cursor-not-allowed disabled:opacity-50">
         {size ? `In winkelwagen · ${sizeCode(size, fit)}` : "Kies je maat"}
       </button>
-    </m.div>
+    </div>
   );
 }
 
@@ -65,6 +62,7 @@ export const BADGE = "rounded-full bg-paper px-2.5 py-1 text-xs font-medium text
 export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw" }: { product: Product; sizes?: string }) {
   const { wishlist, toggleWish, add } = useStore();
   const [picking, setPicking] = useState(false);
+  const pickerShown = useExit(picking, 120);
   const [sheet, setSheet] = useState(false);
   const [sheetReady, setSheetReady] = useState(false);
   const small = useMediaQuery("(max-width: 1023px)");
@@ -122,7 +120,7 @@ export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw" }
             <Bell size={14} aria-hidden /> Herinner me
           </a>
         )}
-        <AnimatePresence>{picking && <SizePicker product={product} onClose={() => setPicking(false)} />}</AnimatePresence>
+        {pickerShown && <SizePicker product={product} open={picking} onClose={() => setPicking(false)} />}
         {sheetReady && <SizeSheet product={product} open={sheet} onOpenChange={setSheet} />}
       </div>
 

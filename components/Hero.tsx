@@ -11,7 +11,7 @@ import { Stars } from "./Reviews";
 const content = home.hero;
 const reviews = home.reviews;
 const product = getProduct(content.featuredProduct) ?? products[0];
-// CSS-entree in plaats van Framer: speelt al vóór hydration, dus de kop (LCP) wacht niet op JavaScript.
+// CSS-entree: speelt al vóór hydration, dus de kop (LCP) wacht niet op JavaScript.
 // Kort gehouden: wie via Instagram binnenkomt, moet de knop binnen een halve seconde kunnen raken.
 const rise = (i: number) => ({ animationDelay: `${150 + i * 50}ms` });
 // Productfeiten, geen beloftes: die staan al in de aankondigingsbalk en de footer.

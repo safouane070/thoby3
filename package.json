@@ -9,10 +9,9 @@
     "images": "node scripts/images.mjs",
     "preview": "wrangler pages dev out --port 3112",
     "check:content": "node scripts/check-content.mjs",
-    "test": "esbuild lib/order.test.mjs lib/translate.test.mjs --bundle --platform=node --format=esm --out-extension:.js=.mjs --log-level=warning --outdir=.wrangler/test && node --test .wrangler/test/order.test.mjs .wrangler/test/translate.test.mjs"
+    "test": "esbuild lib/order.test.mjs lib/translate.test.mjs lib/methods.test.mjs lib/products.test.mjs --bundle --platform=node --format=esm --out-extension:.js=.mjs --log-level=warning --outdir=.wrangler/test && node --test .wrangler/test/order.test.mjs .wrangler/test/translate.test.mjs .wrangler/test/methods.test.mjs .wrangler/test/products.test.mjs"
   },
   "dependencies": {
-    "framer-motion": "^14.3.0",
     "lucide-react": "^1.59.0",
     "next": "16.4.6",
     "radix-ui": "^1.8.1",

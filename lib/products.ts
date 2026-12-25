@@ -80,7 +80,9 @@ export const GIFT_BOX_PRICE = shop.giftBoxPrice;
 export const REWARD_FROM = shop.rewardFrom;
 export const GIFT_VALUE = shop.giftValue;
 export const GIFT_TEXT = shop.giftText;
-export const eur = (n: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(n).replace(/\s/g, "");
+// Met de hand in plaats van Intl.NumberFormat: die laden kostte op een telefoon tientallen milliseconden bij elke pagina.
+// Zelfde uitkomst (lib/products.test.mjs vergelijkt ze): €44,99 en €1.234,50.
+export const eur = (n: number) => `€${n.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 export const SHIPPING_COPY = shop.shippingText;
 export const EXCHANGE_COPY = shop.exchangeText;
 

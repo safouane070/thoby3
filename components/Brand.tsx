@@ -23,7 +23,16 @@ export function Logo({ className = "" }: { className?: string }) {
 export function Emblem({ className = "" }: { className?: string }) {
   return (
     <svg viewBox={EMBLEM_VIEWBOX} role="img" aria-label="THOBY3" className={className} fill="currentColor">
-      <path fillRule="evenodd" d={EMBLEM} />
+      <use href="#embleem" />
+    </svg>
+  );
+}
+
+/** De tekening van het embleem (4 KB), één keer per pagina in app/layout.tsx; elk <Emblem> verwijst ernaar. */
+export function EmblemShape() {
+  return (
+    <svg aria-hidden width="0" height="0" className="absolute">
+      <defs><path id="embleem" fillRule="evenodd" d={EMBLEM} /></defs>
     </svg>
   );
 }

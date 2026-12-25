@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Reem_Kufi } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/StoreProvider";
-import { Motion } from "@/components/Motion";
+import { ReadingDirection } from "@/components/ReadingDirection";
 import { Header } from "@/components/Header";
 import { CartDrawerLazy } from "@/components/CartDrawerLazy";
 import { CheckoutFooter, Footer } from "@/components/Footer";
 import { FooterGate } from "@/components/FooterGate";
+import { EmblemShape } from "@/components/Brand";
 import { SITE_LIVE, baseOpenGraph } from "@/lib/seo";
 import { LANG_KEY } from "@/lib/translate";
 import site from "@/content/site.json";
@@ -37,17 +38,18 @@ export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl" className={`${text.variable} ${kufi.variable} antialiased`} suppressHydrationWarning>
+    <html lang="nl" dir="ltr" className={`${text.variable} ${kufi.variable} antialiased`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: waitForLanguage }} /></head>
       <body className="min-h-dvh flex flex-col">
+        <EmblemShape />
         <a href="#inhoud" className="sr-only z-[70] bg-ink px-4 py-3 text-sm text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Naar de inhoud</a>
         <StoreProvider>
-          <Motion>
+          <ReadingDirection>
             <Header />
             <main id="inhoud" className="flex-1">{children}</main>
             <FooterGate full={<Footer />} checkout={<CheckoutFooter />} />
             <CartDrawerLazy />
-          </Motion>
+          </ReadingDirection>
         </StoreProvider>
       </body>
     </html>

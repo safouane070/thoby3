@@ -32,6 +32,13 @@ const load: Record<Exclude<Lang, "nl">, () => Promise<{ default: Dict }>> = {
   ar: () => import("@/i18n/ar.json"),
 };
 
+// Koos iemand eerder een andere taal, dan wacht de pagina op die woordenlijst: haal hem op zodra dit bestand laadt, niet pas
+// als React klaar is. Lukt dat niet, dan probeert applyLanguage het opnieuw en vangt die de fout af.
+if (typeof window !== "undefined") {
+  const saved = read();
+  if (saved !== "nl") load[saved]().catch(() => {});
+}
+
 const ATTRS = ["aria-label", "alt", "placeholder", "title"];
 // Wat we zelf schreven, met het Nederlands erachter. Schrijft React iets nieuws, dan is dát het nieuwe origineel.
 const texts = new Map<Text, { nl: string; out: string }>();
@@ -46,8 +53,11 @@ export async function applyLanguage(lang: Lang) {
     if (read() !== lang) return;
     undo();
     undo = dict ? translatePage(translator(lang, dict)) : () => {};
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    // Alleen schrijven als er iets verandert: een nieuw lang- of dir-attribuut laat de browser de hele pagina opnieuw stylen.
+    const root = document.documentElement;
+    const dir = lang === "ar" ? "rtl" : "ltr";
+    if (root.lang !== lang) root.lang = lang;
+    if (root.dir !== dir) root.dir = dir;
     delete document.documentElement.dataset.wait;
   } catch {
     // Woordenlijst niet te laden (geen verbinding): dan blijft alles gewoon Nederlands, ook de vlag.

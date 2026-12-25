@@ -1,4 +1,5 @@
-import { ArrowUpRight, Star } from "lucide-react";
+import type { CSSProperties } from "react";
+import { ArrowUpRight } from "lucide-react";
 import home from "@/content/home.json";
 import { getProduct } from "@/lib/products";
 import { average, type Review } from "@/lib/reviews";
@@ -8,20 +9,12 @@ import { Reveal, SplitTitle } from "./Reveal";
 const summary = home.reviews;
 const month = (d: string) => new Intl.DateTimeFormat("nl-NL", { month: "long", year: "numeric" }).format(new Date(d));
 
+/** Vijf sterren in pure CSS (.stars in globals.css): 1 element per beoordeling in plaats van 25. */
 export function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
-  return (
-    <span className="inline-flex gap-0.5" role="img" aria-label={`${rating} van de 5 sterren`}>
-      {/* Gedeeltelijk gevuld: 4,6 toont 4,6 sterren, geen afgeronde 5 naast het cijfer. */}
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className="relative inline-flex">
-          <Star size={size} aria-hidden className="text-line-strong" />
-          <span className="absolute inset-0 overflow-hidden" style={{ width: `${Math.min(Math.max(rating - i + 1, 0), 1) * 100}%` }}>
-            <Star size={size} aria-hidden className="fill-ink text-ink" />
-          </span>
-        </span>
-      ))}
-    </span>
-  );
+  // Gedeeltelijk gevuld: 4,6 toont 4,6 sterren, geen afgeronde 5 naast het cijfer. Tussen de sterren zit 2px.
+  const full = Math.min(Math.max(rating, 0), 5);
+  const filled = full * size + Math.floor(full) * 2;
+  return <span className="stars" role="img" aria-label={`${rating} van de 5 sterren`} style={{ "--star": `${size}px`, "--filled": `${filled}px` } as CSSProperties} />;
 }
 
 /**

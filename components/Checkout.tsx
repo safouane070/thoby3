@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { preconnect } from "react-dom";
 import { ChevronDown, Lock } from "lucide-react";
 import { COUNTRIES, buildOrder } from "@/lib/order";
 import { useLang } from "@/lib/language";
@@ -121,6 +122,8 @@ function CardFields({ mollie }: { mollie: MollieJs }) {
 export function Checkout() {
   const { lines, ready, setDrawerOpen } = useStore();
   const lang = useLang();
+  // Vast verbinding maken met Mollie: het kaartscript komt pas ná de betaalmethodes.
+  preconnect("https://js.mollie.com");
   const [country, setCountry] = useState("NL");
   const [lookup, setLookup] = useState<Lookup>("");
   const [methods, setMethods] = useState<Method[] | null>(null);

@@ -1,6 +1,6 @@
 // Kleine Mollie-client op fetch (geen SDK nodig in een Cloudflare-functie). Bestanden met _ zijn geen route.
 export type Env = { MOLLIE_API_KEY: string; MOLLIE_PROFILE_ID: string; RESEND_API_KEY: string; MAIL_FROM?: string; ORDER_EMAIL?: string };
-export type Ctx = { request: Request; env: Env };
+export type Ctx = { request: Request; env: Env; waitUntil: (p: Promise<unknown>) => void };
 
 export type Amount = { currency: "EUR"; value: string };
 export type Address = { givenName: string; familyName: string; streetAndNumber: string; postalCode: string; city: string; country: string; email: string };

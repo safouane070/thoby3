@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { m } from "framer-motion";
 import { ToggleGroup } from "radix-ui";
 import home from "@/content/home.json";
 import { Magnifier } from "./Magnifier";
@@ -16,9 +15,9 @@ export function TextureViewer({ id, sizes, tone = "light" }: { id: string; sizes
   return (
     <div>
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-studio">
-        <m.div key={active.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="absolute inset-0">
+        <div key={active.id} className="absolute inset-0 animate-[fade_200ms_ease-out]">
           <Magnifier src={active.src} alt={active.alt} sizes={sizes} eager={id === "modal"} className="h-full w-full" />
-        </m.div>
+        </div>
       </div>
       <ToggleGroup.Root type="single" value={tex} onValueChange={(v) => v && setTex(v)} aria-label="Detail kiezen" className={`mt-3 grid grid-cols-3 gap-1 rounded-full p-1 ${dark ? "bg-paper/10" : "bg-studio"}`}>
         {TEXTURES.map((t) => (
