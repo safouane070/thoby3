@@ -4,6 +4,14 @@ Webshop voor THOBY3: Next.js 16 als statische export op Cloudflare Pages, plus d
 (`functions/api/`) voor afrekenen met Mollie. Geen WordPress, geen database: producten, prijzen en voorraad staan in
 `content/*.json`, betalingen en bestellingen in het Mollie-dashboard, en elke bestelling komt ook per mail binnen.
 
+**Live:** [thoby3.pages.dev](https://thoby3.pages.dev)
+
+![Homepage van THOBY3](docs/home.webp)
+
+| Productpagina | Telefoon |
+|---|---|
+| ![Productpagina van de White Desert](docs/product.webp) | <img src="docs/mobiel.webp" width="220" alt="Homepage op een telefoon"> |
+
 ## Inhoud aanpassen
 
 Alle teksten, foto's en producten staan in `content/*.json` en zijn te bewerken via [Pages CMS](https://app.pagescms.org)
