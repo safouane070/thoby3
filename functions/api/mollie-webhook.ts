@@ -55,14 +55,19 @@ export async function onRequestPost({ request, env }: Ctx) {
   if (!/^tr_\w+$/.test(id)) return new Response("unknown id", { status: 400 });
   const p = await mollie<Payment>(env, `payments/${id}`);
   // Mollie kan een melding vaker sturen: een bestelling krijgt maar één keer mail.
-  if (p.status !== "paid" || p.metadata?.mailed || !p.shippingAddress) return new Response("ok");
+  if (p.status !== "paid" || p.metadata?.mailed === true || !p.shippingAddress) return new Response("ok");
 
   const shop = env.ORDER_EMAIL || "info@thoby3.com";
   const customer = p.shippingAddress;
   const lang = isLang(p.metadata?.lang) ? p.metadata.lang : "nl";
+  const mark = (mailed: boolean | "shop") => mollie(env, `payments/${id}`, "PATCH", { metadata: { ...p.metadata, mailed } });
   try {
-    await send(env, shop, `Nieuwe bestelling ${p.metadata?.order} · ${eur(p.amount.value)}`,
-      orderMail(p, `Nieuwe bestelling van ${customer.givenName} ${customer.familyName}${lang === "nl" ? "" : ` (taal: ${lang})`}. Betaald en klaar om te versturen.`), customer.email);
+    // De winkelmail meteen afvinken: mislukt de klantmail, dan herhaalt Mollie de melding (tot 10×) alleen voor de klant.
+    if (p.metadata?.mailed !== "shop") {
+      await send(env, shop, `Nieuwe bestelling ${p.metadata?.order} · ${eur(p.amount.value)}`,
+        orderMail(p, `Nieuwe bestelling van ${customer.givenName} ${customer.familyName}${lang === "nl" ? "" : ` (taal: ${lang})`}. Betaald en klaar om te versturen.`), customer.email);
+      await mark("shop");
+    }
     await send(env, customer.email, translator(lang, DICTS[lang])(`Je bestelling ${p.metadata?.order} bij THOBY3`),
       orderMail(p, `Assalamu'alaikum ${customer.givenName}, dank je voor je bestelling. Je betaling is binnen en we pakken alles voor je in. Zodra je pakket onderweg is, krijg je de track & trace.`, lang), shop);
   } catch (e) {
@@ -70,6 +75,6 @@ export async function onRequestPost({ request, env }: Ctx) {
     // 500: Mollie probeert het later opnieuw.
     return new Response("mail failed", { status: 500 });
   }
-  await mollie(env, `payments/${id}`, "PATCH", { metadata: { ...p.metadata, mailed: true } });
+  await mark(true);
   return new Response("ok");
 }

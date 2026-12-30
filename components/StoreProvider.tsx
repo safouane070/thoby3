@@ -82,18 +82,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [lines, wishlist, pref, ready]);
 
   useEffect(() => {
-    // Eenmalig inlezen uit een extern systeem na hydration; SSR kent localStorage niet.
-    /* eslint-disable react-hooks/set-state-in-effect */
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-      if (saved) {
+    // Inlezen uit een extern systeem na hydration (SSR kent localStorage niet), en opnieuw zodra een ander tabblad iets
+    // wijzigt of de browser deze pagina uit het geheugen terughaalt. Anders overschrijft een oud tabblad de winkelwagen.
+    const load = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+        if (!saved) return;
         setLines(Array.isArray(saved.lines) ? saved.lines.filter(isLine) : []);
         setWishlist(Array.isArray(saved.wishlist) ? saved.wishlist.filter((s: unknown) => typeof s === "string" && getProduct(s)) : []);
         setPrefState(cleanPref(saved.pref));
-      }
-    } catch {}
+      } catch {}
+    };
+    load();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(true);
-    /* eslint-enable react-hooks/set-state-in-effect */
+    const onStorage = (e: StorageEvent) => { if (e.key === STORAGE_KEY) load(); };
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) load(); };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onShow);
+    return () => { window.removeEventListener("storage", onStorage); window.removeEventListener("pageshow", onShow); };
   }, []);
 
   const lineUnit = useCallback((l: Line) => (getProduct(l.slug)?.price ?? 0) + (l.giftBox ? GIFT_BOX_PRICE : 0), []);

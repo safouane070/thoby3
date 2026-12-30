@@ -166,6 +166,13 @@ export function Checkout() {
     return () => { alive = false; };
   }, [card, lang]);
 
+  // Terug vanaf de bank herstelt de browser deze pagina soms uit het geheugen, mét de knop nog op "Bezig…".
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   async function pay(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
