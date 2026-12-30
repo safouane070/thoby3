@@ -11,7 +11,7 @@ export async function onRequestGet({ request, env, waitUntil }: Ctx) {
   const country = url.searchParams.get("country") ?? "NL";
   if (!Number.isInteger(cents) || cents < 100 || !/^[A-Z]{2}$/.test(country)) return json({ error: "Ongeldig bedrag of land." }, 400);
   const q = new URLSearchParams({ "amount[value]": amount(cents).value, "amount[currency]": "EUR", locale: mollieLocale(url.searchParams.get("lang")), billingCountry: country, sequenceType: "oneoff" });
-  const testmode = env.MOLLIE_API_KEY.startsWith("test_");
+  const testmode = env.MOLLIE_API_KEY?.startsWith("test_");
 
   // Vijf minuten bewaren (Cloudflare-cache en browser): de methodes hangen alleen af van bedrag, land en taal.
   // De sleutel is de vraag aan Mollie zelf, dus losse extra parameters in de URL maken geen nieuwe kopie; test en live
