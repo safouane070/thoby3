@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Drawer } from "vaul";
-import { FITS, SIZES, sizeCode, type Fit, type Product } from "@/lib/products";
+import { FITS, SIZES, inStock, sizeCode, type Fit, type Product } from "@/lib/products";
 import { FitToggle } from "./FitToggle";
 import { Price } from "./Price";
 import { useStore } from "./StoreProvider";
@@ -20,7 +20,8 @@ export function SizeSheet({ product, open, onOpenChange }: { product: Product; o
   const [mounted, setMounted] = useState(false);
   useEffect(() => { const id = setTimeout(() => setMounted(true), 0); return () => clearTimeout(id); }, []);
   // Eerst kiezen, dan bevestigen: een mistik mag geen verkeerde maat in de winkelwagen leggen.
-  const [size, setSize] = useState(pref.size ?? "");
+  const [picked, setSize] = useState(pref.size ?? "");
+  const size = picked && inStock(product, picked, fit) ? picked : "";
   const confirm = () => {
     onOpenChange(false);
     add({ slug: product.slug, size, fit });
@@ -46,10 +47,10 @@ export function SizeSheet({ product, open, onOpenChange }: { product: Product; o
           <p className="caption mt-5">Maat <span className="font-normal text-muted">op lichaamslengte</span></p>
           <div className="mt-2 grid grid-cols-4 gap-2">
             {SIZES.map((s) => (
-              <button key={s.label} type="button" onClick={() => setSize(s.label)} aria-pressed={size === s.label} aria-label={`Maat ${sizeCode(s.label, fit)}, ${s.bodyHeight}`}
-                className="press min-h-16 rounded-xl border border-line-strong py-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
+              <button key={s.label} type="button" onClick={() => setSize(s.label)} disabled={!inStock(product, s.label, fit)} aria-pressed={size === s.label} aria-label={`Maat ${sizeCode(s.label, fit)}, ${inStock(product, s.label, fit) ? s.bodyHeight : "uitverkocht"}`}
+                className="press min-h-16 rounded-xl border border-line-strong py-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper disabled:cursor-not-allowed disabled:border-line disabled:opacity-40">
                 <span className="block text-lg font-semibold">{sizeCode(s.label, fit)}</span>
-                <span className="num block text-xs opacity-70">{s.bodyHeight.replace(" cm", "")}</span>
+                <span className="num block text-[0.6875rem] opacity-70">{inStock(product, s.label, fit) ? s.bodyHeight.replace(" cm", "") : "Uitverkocht"}</span>
               </button>
             ))}
           </div>

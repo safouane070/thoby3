@@ -1,28 +1,32 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./Link";
 import { useState } from "react";
 import { ArrowRight, Plus } from "lucide-react";
 import { Accordion } from "radix-ui";
 import home from "@/content/home.json";
-import { FITS, HAS_MEASUREMENTS, SIZES, sizeCode, type Fit } from "@/lib/products";
+import { FITS, HAS_MEASUREMENTS, SIZES, getProduct, inStock, sizeCode, type Fit } from "@/lib/products";
 import { Reveal, SplitTitle } from "./Reveal";
+import { SizeAdvisor } from "./SizeAdvisor";
 import { ThobePair, shapeOf } from "./ThobeDiagram";
 import { useStore } from "./StoreProvider";
 
 const CHOICE = "press flex min-h-14 flex-col items-center justify-center rounded-xl border";
-const choiceState = (on: boolean) => (on ? "border-ink bg-ink text-paper" : "border-line-strong text-ink hover:border-ink");
+const choiceState = (on: boolean) => (on ? "border-ink bg-ink text-paper" : "border-line-strong bg-paper text-ink hover:border-ink");
 
 /** Maten van één pasvorm naast de tekening, met de knop die die maat meteen kiest. */
 function FitColumn({ fit, size, align }: { fit: Fit; size: string; align: "left" | "right" }) {
   const s = SIZES.find((x) => x.label === size) ?? SIZES[0];
   const f = FITS.find((x) => x.id === fit)!;
   const href = `/product/${home.hero.featuredProduct}?${new URLSearchParams({ fit, size })}`;
+  const product = getProduct(home.hero.featuredProduct);
+  const available = !product || inStock(product, size, fit);
   const rows = [["Borst", s.chest[fit]], ["Schouders", s.shoulders[fit]], ["Mouw", s.sleeve[fit]]] as const;
   return (
     <div className={`flex h-full flex-col ${align === "right" ? "lg:items-end lg:text-right" : ""}`}>
       <p className="display text-[clamp(1.75rem,3vw,2.5rem)]">{sizeCode(s.label, fit)} <span className="block text-muted sm:inline">{f.label}</span></p>
-      <p className="mt-2 hidden max-w-[30ch] text-sm leading-relaxed text-muted sm:block">{f.note}</p>
+      {!HAS_MEASUREMENTS && <p className="num mt-2 text-sm font-medium">{s.bodyHeight}</p>}
+      <p className={`mt-2 max-w-[30ch] text-sm leading-relaxed text-muted ${HAS_MEASUREMENTS ? "hidden sm:block" : ""}`}>{f.note}</p>
       {/* Drie kolommen pas vanaf xl: daaronder is de kolom naast de tekening te smal en loopt "Schouders" in "Mouw". */}
       {HAS_MEASUREMENTS && (
         <dl className="mt-5 w-full max-w-[18rem] border-y border-line-strong text-start xl:grid xl:grid-cols-3">
@@ -38,7 +42,7 @@ function FitColumn({ fit, size, align }: { fit: Fit; size: string; align: "left"
       <div className="mt-auto w-full max-w-[18rem] pt-5">
         <Link href={href} className="press btn-primary tag group flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap px-3 sm:px-5">
           {/* Op smalle telefoons past "Shop XL-1" plus pijl niet in een halve kolom: dan zonder pijl. */}
-          Shop {sizeCode(s.label, fit)} <ArrowRight size={15} aria-hidden className="hidden transition-transform duration-200 group-hover:translate-x-0.5 min-[380px]:block" />
+          {available ? "Shop" : "Uitverkocht"} {sizeCode(s.label, fit)} <ArrowRight size={15} aria-hidden className="hidden transition-transform duration-200 group-hover:translate-x-0.5 min-[380px]:block" />
         </Link>
       </div>
     </div>
@@ -57,46 +61,61 @@ export function FitShowcase() {
   const setSize = (sz: string) => setLocal((x) => ({ ...x, size: sz }));
   const setFit = (f: Fit) => setLocal((x) => ({ ...x, fit: f }));
   const s = SIZES.find((x) => x.label === size) ?? SIZES[0];
+  const intro = <Reveal><p className="mt-5 max-w-[52ch] leading-relaxed text-muted">{home.fit.text}</p></Reveal>;
+  const sizeButtons = (
+    <fieldset>
+      <legend className="caption mb-2 text-muted">Jouw maat, op lichaamslengte</legend>
+      <div className={`grid grid-cols-4 gap-1.5 ${HAS_MEASUREMENTS ? "lg:w-[28rem]" : ""}`}>
+        {SIZES.map((x) => (
+          // Geen aria-label: de zichtbare tekst ("S 160–170") is de naam, de legend zegt al dat het om lichaamslengte gaat.
+          <button key={x.label} type="button" aria-pressed={size === x.label} onClick={() => setSize(x.label)}
+            className={`${CHOICE} ${choiceState(size === x.label)}`}>
+            <span className="text-xl font-semibold">{x.label}</span>
+            <span className={`num text-xs ${size === x.label ? "text-paper/70" : "text-muted"}`}>{x.bodyHeight.replace(" cm", "")}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
 
   return (
     <section id="pasvorm" aria-labelledby="pasvorm-title" className="bg-sand">
       <div className="mx-auto max-w-[1440px] px-5 py-12 lg:px-10 lg:py-28">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+        <div className={`grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16 ${HAS_MEASUREMENTS ? "gap-8" : ""}`}>
           <div>
             <h2 id="pasvorm-title" className="display text-[clamp(2.25rem,4.4vw,3.75rem)]"><SplitTitle first={home.fit.title} second={home.fit.titleSecond} /></h2>
-            <Reveal><p className="mt-5 max-w-[52ch] leading-relaxed text-muted">{home.fit.text}</p></Reveal>
+            {HAS_MEASUREMENTS && intro}
           </div>
-          <fieldset>
-            <legend className="caption mb-2 text-muted">Jouw maat, op lichaamslengte</legend>
-            <div className="grid grid-cols-4 gap-1.5 lg:w-[28rem]">
-              {SIZES.map((x) => (
-                // Geen aria-label: de zichtbare tekst ("S 160–170") is de naam, de legend zegt al dat het om lichaamslengte gaat.
-                <button key={x.label} type="button" aria-pressed={size === x.label} onClick={() => setSize(x.label)}
-                  className={`${CHOICE} ${choiceState(size === x.label)}`}>
-                  <span className="text-xl font-semibold">{x.label}</span>
-                  <span className={`num text-xs ${size === x.label ? "text-paper/70" : "text-muted"}`}>{x.bodyHeight.replace(" cm", "")}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          {HAS_MEASUREMENTS ? sizeButtons : intro}
         </div>
 
-        {/* Het werkblad: tekening in het midden, de maten van elke pasvorm aan zijn eigen kant. */}
-        {/* Zonder maten in het CMS geen tekening op schaal (die zou op 0 cm instorten): dan alleen de twee pasvormen. */}
-        <div className={`mt-10 grid gap-8 rounded-[1.75rem] bg-studio p-5 sm:p-8 lg:mt-14 lg:gap-6 lg:p-12 ${HAS_MEASUREMENTS ? "items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_minmax(0,1fr)]" : "lg:grid-cols-2"}`}>
-          {HAS_MEASUREMENTS && (
+        {HAS_MEASUREMENTS ? (
+          // Het werkblad: tekening in het midden, de maten van elke pasvorm aan zijn eigen kant.
+          <div className="mt-10 grid items-start gap-8 rounded-[1.75rem] bg-studio p-5 sm:p-8 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_minmax(0,1fr)] lg:gap-6 lg:p-12">
             <div className="relative lg:order-2">
               <p className="caption text-center text-muted" aria-live="polite"><span className="num">{s.length} cm</span> · zelfde lengte</p>
               <ThobePair slim={shapeOf(s, "slim")} broad={shapeOf(s, "broad")} className="mx-auto mt-2 block w-full max-w-[44rem]" />
             </div>
-          )}
-          <div className="grid grid-cols-2 gap-6 lg:contents">
-            <div className={`lg:order-1 ${HAS_MEASUREMENTS ? "lg:pt-16" : ""}`}><FitColumn fit="slim" size={size} align={HAS_MEASUREMENTS ? "right" : "left"} /></div>
-            <div className={`lg:order-3 ${HAS_MEASUREMENTS ? "lg:pt-16" : ""}`}><FitColumn fit="broad" size={size} align="left" /></div>
+            <div className="grid grid-cols-2 gap-6 lg:contents">
+              <div className="lg:order-1 lg:pt-16"><FitColumn fit="slim" size={size} align="right" /></div>
+              <div className="lg:order-3 lg:pt-16"><FitColumn fit="broad" size={size} align="left" /></div>
+            </div>
           </div>
-        </div>
+        ) : (
+          // Nog geen kledingmaten in het CMS: dan helpt je lichaamslengte. Links vul je hem in (of tik je een maat aan),
+          // rechts springen slank en breed mee naar die maat.
+          <div className="mt-8 grid gap-8 rounded-[1.75rem] bg-studio p-5 sm:p-8 lg:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:p-12">
+            <div>
+              <SizeAdvisor onAdvice={setSize} />
+              <div className="mt-8">{sizeButtons}</div>
+              <p className="mt-6 max-w-[48ch] text-sm leading-relaxed text-muted">{home.fit.note}</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {FITS.map((f) => <div key={f.id} className="rounded-2xl bg-paper p-5 sm:p-7"><FitColumn fit={f.id} size={size} align="left" /></div>)}
+            </div>
+          </div>
+        )}
 
-        {/* Geen lengte-advies hier: de maatknoppen hierboven tonen de lichaamslengte al. */}
         {HAS_MEASUREMENTS && (
             // De volledige maattabel, ingeklapt: de maten van je gekozen maat staan hierboven al. Per maat een groep met de
             // lichaamslengte als kopregel; tik op een rij en de tekening springt naar die maat. Past op 320px zonder opzij schuiven.

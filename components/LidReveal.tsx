@@ -1,51 +1,71 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
-import { useAfterPaint } from "@/lib/after-paint";
+import { useEffect, useRef, useState } from "react";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { useScrollProgress } from "@/lib/use-scroll-progress";
-import { Emblem } from "./Brand";
+import { EmblemCutout } from "./Brand";
 
-// Begint als de bovenrand op 90% van het scherm staat, klaar als het midden op 40% staat.
-const start = (screen: number) => screen * 0.9;
-const done = (screen: number, height: number) => screen * 0.4 - height / 2;
-/** Waarde tussen twee punten, met de uitersten vastgehouden. */
-const between = (p: number, [p0, p1]: [number, number], [v0, v1]: [number, number]) => v0 + (v1 - v0) * Math.min(1, Math.max(0, (p - p0) / (p1 - p0)));
+// De doos in de foto opgemeten, in procenten van de foto. Alles rekent in procenten en cqw, dus het deksel past op elk
+// scherm precies. Een andere foto in het CMS heeft andere maten: dan staat de foto er gewoon, zonder deksel dat beweegt.
+const PHOTO = "/img/box-open-full.jpg";
+const PLATE = "/img/box-open-plate.jpg"; // dezelfde foto zonder deksel
+const HINGE = 48.31;
+const OUTSIDE = { height: 41.5, clip: "polygon(17.38% 0, 82.4% 0, 85.5% 100%, 15.95% 100%)" };
+const INSIDE = { height: 44.85, clip: "polygon(9.53% 0, 91.79% 0, 82.35% 100%, 17.47% 100%)" };
+const SIZES = "(min-width:768px) 50vw, 100vw";
+/** Hoogte van een dekselzijde binnen .lid, dat zelf van het scharnier tot de onderrand loopt. */
+const ofLid = (height: number) => `${(height / (100 - HINGE)) * 100}%`;
 
 /**
- * De open doos onder het deksel. Bij het scrollen kantelt het deksel (zwart karton, goudfolie) omhoog weg.
- * Het deksel verschijnt pas na de eerste paint en nooit bij "minder beweging": zonder JS staat de foto er gewoon.
+ * De geschenkdoos gaat open zodra hij goed in beeld komt: er glijdt licht over de goudfolie, de dichte doos schuift vanuit het
+ * midden naar zijn plek en het deksel draait om het scharnier open, tot het precies op het deksel in de foto ligt. Op tijd en
+ * niet op de scrollstand, dus altijd vloeiend (app/globals.css, .lid-box). Uit beeld sluit hij weer. Zonder JavaScript of met
+ * "minder beweging" staat de open doos er meteen.
  */
 export function LidReveal({ src, alt }: { src: string; alt: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const lid = useRef<HTMLDivElement>(null);
-  const shade = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(true);
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const show = useAfterPaint() && !reduce;
-  useScrollProgress(ref, start, done, (p) => {
-    if (!lid.current || !shade.current) return;
-    const t = between(p, [0.15, 1], [0, 1]);
-    // Eén transform-string (geen losse eigenschappen): die draait op de compositor en blijft vloeiend tijdens het laden.
-    lid.current.style.transform = `translateY(${-118 * t}%) rotateX(${26 * t}deg)`;
-    // Kantelend komt de onderrand naar je toe; in het laatste stuk vervaagt het deksel, zodat er nooit een zwarte rand blijft.
-    lid.current.style.opacity = String(between(p, [0.85, 1], [1, 0]));
-    shade.current.style.opacity = String(p < 0.8 ? between(p, [0.15, 0.8], [0.55, 0.15]) : between(p, [0.8, 1], [0.15, 0]));
-  }, show);
+  const moves = src === PHOTO && !reduce;
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !moves) return;
+    // Dicht zolang hij buiten beeld is; open zodra de bovenrand in het bovenste 38% staat. De dichte doos is dan helemaal te zien.
+    const away = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setOpen(false); });
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) setOpen(true); }, { rootMargin: "0px 0px -62% 0px" });
+    away.observe(el);
+    near.observe(el);
+    return () => { away.disconnect(); near.disconnect(); };
+  }, [moves]);
 
   return (
-    <div ref={ref} className="relative aspect-square w-full overflow-hidden [perspective:1400px]">
-      <div className="absolute inset-0 overflow-hidden bg-[#e9eaea]">
-        <Image src={src} alt={alt} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
-        {/* Onzichtbaar tot de eerste meting: anders flitst het deksel dicht als je halverwege de pagina binnenkomt. */}
-        {show && <div ref={shade} aria-hidden style={{ opacity: 0 }} className="absolute inset-0 bg-board" />}
-      </div>
-      {show && (
-        <div ref={lid} aria-hidden style={{ opacity: 0, transformOrigin: "50% 0%" }}
-          className="board absolute inset-0 flex items-center justify-center shadow-[0_24px_48px_-12px_rgba(0,0,0,0.6)] will-change-transform">
-          <Emblem className="h-[30%] text-gold" />
+    <div ref={box} data-open={open} className="lid-box relative aspect-[2317/2600] w-full overflow-hidden bg-[#dadcdb] [container-type:inline-size]">
+      {moves ? (
+        // Oogpunt op de hoogte van het scharnier: halverwege is het deksel precies een streep en wisselt buiten- voor binnenkant.
+        <div className="lid-stage absolute inset-0" style={{ perspective: "520cqw", perspectiveOrigin: `50% ${HINGE}%` }}>
+          <Image src={PLATE} alt={alt} fill sizes={SIZES} className="object-cover" />
+          {/* De onderrand van de foto loopt over in het vlak: dat zie je als de dichte doos hoger ligt. */}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[8%] bg-linear-to-t from-[#dadcdb] to-[#dadcdb]/0" />
+          <div aria-hidden className="lid-shadow absolute inset-x-0" style={{ top: `${HINGE}%`, height: `${OUTSIDE.height}%`, clipPath: OUTSIDE.clip }} />
+          <div aria-hidden className="lid absolute inset-x-0 bottom-0" style={{ top: `${HINGE}%` }}>
+            <div className="lid-outside absolute inset-x-0 top-0 flex items-center justify-center" style={{ height: ofLid(OUTSIDE.height), clipPath: OUTSIDE.clip }}>
+              {/* Goud met een lichtstreep erover, gezien door het uitgesneden logo: alleen de streep beweegt, met transform. */}
+              <div className="relative aspect-[2009/1150] h-[42%]">
+                <div className="absolute inset-px overflow-hidden bg-gold"><div className="lid-light absolute -inset-y-1/4 w-1/2" /></div>
+                <EmblemCutout className="absolute inset-0 h-full w-full text-[#18181a]" />
+              </div>
+              <div className="lid-gloss absolute inset-0" />
+            </div>
+            <div className="lid-inside absolute inset-x-0 top-0" style={{ height: ofLid(INSIDE.height), clipPath: INSIDE.clip }}>
+              <div className="absolute inset-x-0" style={{ top: `${(-(HINGE - INSIDE.height) / INSIDE.height) * 100}%`, height: `${10000 / INSIDE.height}%` }}>
+                <Image src={src} alt="" fill sizes={SIZES} className="object-cover" />
+              </div>
+              <div className="lid-shade absolute inset-0" />
+            </div>
+          </div>
         </div>
-      )}
+      ) : <Image src={src} alt={alt} fill sizes={SIZES} className="object-cover" />}
     </div>
   );
 }

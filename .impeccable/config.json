@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-12-23T14:02:25.188Z",
+        "reason": "Claude: order email in functions/api/mollie-webhook.ts; mail clients do not reliably load web fonts, so a system font stack is required"
+      }
+    ]
+  }
+}

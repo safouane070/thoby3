@@ -73,11 +73,11 @@ Diepte komt uit grondwissel (wit/studio/board), niet uit kaders. Schaduwen allee
 
 - **Header**: wit, 85% dekkend met backdrop-blur, haarlijn onder. Navigatie in muted; het actieve item krijgt een studio-pil die met een veer meeschuift (`layoutId`). Aankondigingsbalk erboven in inkt.
 - **Hero**: Trustpilot-chip, kop die woord voor woord uit een masker omhoog schuift, toelichting, primaire knop met prijs en een ghost-knop naar de maatkaart. Rechts de thobe in het grijs van de foto zelf; de foto opent uit een kleiner venster (clip-path) en zakt bij scrollen trager weg (Parallax). Een rond label draait langzaam over de rand. Daaronder een lopende band met de beloftes en het gouden embleem. Bestellen gebeurt op de productpagina.
-- **Productkaart**: foto op studio met ronde hoeken, daaronder naam, prijs, kleur en voorraad in muted. Met een muis: crossfade naar de sfeerfoto en een witte "Kies je maat"-pil; de maatkiezer groeit vanuit die pil (origin onder).
+- **Productkaart**: foto op studio met ronde hoeken, daaronder naam, prijs, kleur en voorraad in muted. Met een muis: crossfade naar de sfeerfoto en een witte "Kies je maat"-pil; de maatkiezer groeit vanuit die pil (origin onder). Is er één thobe leverbaar, dan staat op breed scherm de stof van dichtbij ernaast, en toont de kaart op de telefoon die detailfoto (de hele thobe staat er vlak boven in de hero).
 - **Stofverhaal** (`FabricStory`): zwart rond vlak. Desktop: de foto blijft staan (sticky) en wisselt met crossfade en lichte blur zodra de volgende eigenschap in het midden staat; teller 01/04. Telefoon: elke eigenschap met eigen foto.
 - **Reviews**: kaarten lopen als band voorbij, staan stil bij hover of focus.
 - **Geschenkdoos**: belofte en kenmerken links, rechts het deksel dat bij scrollen wegkantelt, met de dichte doos in de hand als kleinere foto die sneller meeschuift.
-- **Maatkaart**: maatknoppen, het werkblad op studio met de schaaltekening (inktlijnen), maattabel met inkt-rij voor de gekozen maat.
+- **Maatkaart**: met kledingmaten in het CMS: maatknoppen, het werkblad op studio met de schaaltekening (inktlijnen), maattabel met inkt-rij voor de gekozen maat. Zonder maten: links je lengte invullen of een maat aantikken, rechts twee witte kaarten (slank en breed) die meespringen.
 - **Footer**: vier beloftetegels op studio, de links, en het THOBY3-woordmerk over de volle breedte als afsluiter.
 
 ## Motion

@@ -41,6 +41,7 @@ De vlag in de header zet de site in het Engels, Duits, Frans, Italiaans, Deens, 
 
 1. `/afrekenen` toont adres, betaalmethodes en kaartvelden in de eigen stijl. Welke methodes er staan, vraagt
    `GET /api/methods` live aan Mollie (iDEAL, kaart, PayPal, Apple Pay, Klarna, Bancontact… wat in het dashboard aanstaat).
+   Riverty en Billink blijven weg, ook als ze aanstaan: die incasseren pas na een losse opdracht in Mollie.
 2. `POST /api/checkout` rekent de bestelling opnieuw uit, maakt een Mollie-betaling met de gekozen methode en stuurt de
    klant direct naar de bank, PayPal of Klarna (geen Mollie-keuzescherm). Kaart gaat via Mollie Components (cardToken).
 3. Mollie stuurt de klant terug naar `/afrekenen/bedankt?id=tr_…`, die de status opvraagt bij `GET /api/payment`.
@@ -56,17 +57,37 @@ Omgevingsvariabelen (Cloudflare Pages → Settings → Variables and secrets, lo
 | `RESEND_API_KEY` | `re_…` (resend.com → API Keys) |
 | `MAIL_FROM` | optioneel, standaard `THOBY3 <bestellingen@thoby3.com>`; het domein moet in Resend geverifieerd zijn |
 | `ORDER_EMAIL` | optioneel, standaard `info@thoby3.com` |
+| `STATS_PASSWORD` | wachtwoord voor `/api/stats` (zelf verzinnen) |
 
 Lokaal testen: `npm run build && npm run preview` (http://localhost:3112, met de functies). Mollie kan localhost niet
 bereiken, dus lokaal komt er geen webhook; na een testbetaling stuur je hem zelf:
 `curl -d id=tr_… http://localhost:3112/api/mollie-webhook`.
+
+## Verzendbericht
+
+In elke bestelmail aan de winkel staat de knop **Verzonden? Stuur de track & trace**. Daar plak je de volglink van de vervoerder; de
+klant krijgt dan het verzendbericht in zijn eigen taal. De link is ondertekend met `MOLLIE_API_KEY`: na een andere sleutel
+werken knoppen uit oude mails niet meer.
+
+## Statistieken
+
+`/api/stats` laat zien waar bezoekers afhaken, van bezoek tot betaling. Alleen tellers per dag: geen cookies, IP-adressen of
+bezoeker-ID's. Eenmalig aanzetten in Cloudflare: maak een D1-database (Storage & Databases → D1), koppel hem aan het
+Pages-project als binding met de naam `DB` (Settings → Bindings), zet `STATS_PASSWORD` en deploy opnieuw. De tabel maakt zichzelf.
+
+## Talen en adressen
+
+Nederlands staat op `/`, de andere talen op `/en`, `/de`, `/fr`, `/it`, `/da`, `/es`, `/no` en `/ar`, met hreflang en een eigen titel
+voor Google. De componenten schrijven Nederlands; `scripts/translate-html.mjs` vertaalt na de build de HTML, en `lib/language.ts`
+vertaalt in de browser wat er later bij komt. `lib/jsx` zorgt dat React die vertaalde HTML accepteert. Interne links gaan via
+`components/Link.tsx`, anders val je terug naar het Nederlands. Met `next dev` zie je kort Nederlands; de gebouwde site niet.
 
 ## Bouwen
 
 ```bash
 npm install
 npm run dev      # lokaal ontwikkelen
-npm test         # prijs- en verzendberekening (lib/order.ts)
+npm test         # prijzen, voorraad, mails, statistieken en vertalingen
 npm run build    # inhoudscontrole → WebP-foto's → statische site in out/
 npm run preview  # site + afrekenfuncties lokaal (wrangler)
 ```

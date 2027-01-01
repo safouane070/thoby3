@@ -35,6 +35,7 @@ content:
       - { name: price, label: Prijs (€ incl. btw), type: number, required: true }
       - { name: compareAt, label: Van-prijs (€), type: number, description: "Alleen zichtbaar als 'Van-prijs tonen' aanstaat (Winkel). Moet hoger zijn dan de prijs." }
       - { name: soldOut, label: Uitverkocht, type: boolean, description: "Aan = niet te bestellen; de site toont 'Binnenkort terug'." }
+      - { name: soldOutSizes, label: Uitverkochte maten, type: select, options: { multiple: true, values: [S-1, S-2, M-1, M-2, L-1, L-2, XL-1, XL-2] }, description: "Alleen thobes. Kies de maten die op zijn (-1 = slank, -2 = breed); de rest blijft te bestellen. Alles op? Zet dan Uitverkocht aan." }
 
   - name: shop
     label: Winkel, maten & verzending
@@ -128,7 +129,7 @@ content:
             list: true
             fields:
               - { name: title, label: Tekst, type: string }
-          - { name: image, label: Foto open doos, type: image, description: "Bovenaanzicht, liggend." }
+          - { name: image, label: Foto open doos, type: image, description: "Staande foto van de open doos, van boven. Het deksel dat opengaat is op de huidige foto (box-open-full.jpg) gepast; bij een andere foto staat de foto er zonder animatie." }
           - { name: imageAlt, label: Beschrijving van de foto, type: string }
           - { name: imageHeld, label: Foto dichte doos in de hand, type: image }
           - { name: imageHeldAlt, label: Beschrijving van die foto, type: string }
@@ -246,6 +247,8 @@ content:
     fields:
       - { name: name, label: Naam klant, type: string, required: true, description: "Alleen echte reviews, met toestemming. Bijv. Youssef of Youssef B." }
       - { name: place, label: Woonplaats (mag leeg), type: string }
+      - { name: height, label: Lengte van de klant in cm (mag leeg), type: number, description: "Alleen als de klant het zelf vertelt. Helpt anderen bij hun maat." }
+      - { name: size, label: Gekochte maat (mag leeg), type: select, options: { values: [S-1, S-2, M-1, M-2, L-1, L-2, XL-1, XL-2] } }
       - { name: rating, label: Sterren (1–5), type: number, required: true }
       - { name: text, label: Review, type: text, required: true }
       - { name: product, label: Product (adres, mag leeg), type: string, description: "Alleen voor reviews die op deze site zelf zijn geschreven: die tellen mee voor de sterren in Google. Reviews van Trustpilot laat je leeg (Google staat overgenomen reviews niet toe)." }

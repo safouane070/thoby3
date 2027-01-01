@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/images.mjs && next dev",
-    "build": "node scripts/check-content.mjs && node scripts/images.mjs && next build && node scripts/flatten-prefetch.mjs",
+    "build": "node scripts/check-content.mjs && node scripts/images.mjs && next build && node scripts/flatten-prefetch.mjs && node --experimental-strip-types scripts/translate-html.mjs",
     "lint": "eslint",
     "images": "node scripts/images.mjs",
-    "preview": "wrangler pages dev out --port 3112",
+    "preview": "wrangler pages dev out --port 3112 --d1 DB",
     "check:content": "node scripts/check-content.mjs",
-    "test": "esbuild lib/order.test.mjs lib/translate.test.mjs lib/methods.test.mjs lib/products.test.mjs lib/webhook.test.mjs --bundle --platform=node --format=esm --out-extension:.js=.mjs --log-level=warning --outdir=.wrangler/test && node --test .wrangler/test/order.test.mjs .wrangler/test/translate.test.mjs .wrangler/test/methods.test.mjs .wrangler/test/products.test.mjs .wrangler/test/webhook.test.mjs"
+    "test": "node scripts/test.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.59.0",

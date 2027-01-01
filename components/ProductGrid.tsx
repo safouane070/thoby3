@@ -1,8 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import { Bell } from "lucide-react";
 import home from "@/content/home.json";
-import { isThobe, products, whatsapp } from "@/lib/products";
+import { isThobe, products, whatsapp, type Product } from "@/lib/products";
+import { FabricSpotlight } from "./FabricSpotlight";
 import { GiftStrip } from "./GiftStrip";
 import { ProductCard } from "./ProductCard";
 import { Reveal, SplitTitle } from "./Reveal";
@@ -18,6 +19,11 @@ const sideSpan = ["lg:col-span-3", "lg:col-span-1", "lg:col-span-2"][rest];
 // Telefoon: één leverbare thobe over de volle breedte; vanaf tablet staat de zijkolom ernaast (anders wordt de foto metershoog).
 const single = available.length === 1;
 const cardSpan = single ? "col-span-2 sm:col-span-1" : "";
+// Een foto van deze thobe die niet al in de hero (erboven) of het stofverhaal (eronder) staat.
+const shown = [home.hero.image, ...home.fabric.properties.map((x) => x.image)];
+const freshPhoto = (p: Product) => p.gallery.find((src) => !shown.includes(src));
+const detail = single ? freshPhoto(available[0]) : undefined;
+const columns = !single ? "lg:grid-cols-3" : detail ? "xl:grid-cols-3" : "";
 
 function ComingBack() {
   if (!soon.length) return null;
@@ -26,7 +32,7 @@ function ComingBack() {
       <h3 id="soon-title" className="caption text-muted">Binnenkort terug</h3>
       <ul className="mt-3 space-y-3">
         {soon.map((p) => (
-          <li key={p.slug} className="flex items-center gap-4">
+          <li key={p.slug} className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <Link href={`/product/${p.slug}`} className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-studio" tabIndex={-1} aria-hidden>
               <Image src={p.images.primary} alt="" fill sizes="48px" className="object-cover opacity-70 mix-blend-multiply" />
             </Link>
@@ -59,15 +65,29 @@ export function ProductGrid() {
           <Reveal className="lg:pb-1.5"><p className="max-w-[44ch] leading-relaxed text-muted">{home.collection.text}</p></Reveal>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:mt-14 lg:grid-cols-3 lg:gap-x-6">
+        <div className={`mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:mt-14 lg:gap-x-6 ${columns}`}>
           {available.map((p, i) => (
             <Reveal key={p.slug} delay={0.1 * i} className={cardSpan}>
-              <ProductCard product={p} sizes={single ? "(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" : "(min-width:1024px) 33vw, 50vw"} />
+              <ProductCard product={p} phoneImage={single && p.images.primary === home.hero.image ? detail : undefined} sizes={single ? "(min-width:1280px) 33vw, (min-width:640px) 50vw, 100vw" : "(min-width:1024px) 33vw, 50vw"} />
             </Reveal>
           ))}
-          <Reveal delay={0.2} className={`col-span-2 flex flex-col gap-4 ${single ? "sm:col-span-1" : ""} ${sideSpan}`}>
+          {/* Breed scherm met één leverbare thobe: de stof van dichtbij in het midden, zodat de zijkolom smal en gevuld blijft. */}
+          {detail && (
+            <Reveal delay={0.1} className="max-xl:hidden">
+              <figure>
+                <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-studio">
+                  <Image src={detail} alt="Knoopsluiting en stof van de thobe" fill sizes="33vw" className="object-cover" />
+                </div>
+                <figcaption className="flex items-baseline justify-between gap-3 pt-4">
+                  <span className="font-medium">Satijnkatoen</span>
+                  <FabricSpotlight className="press text-sm underline decoration-line-strong underline-offset-4 hover:decoration-ink">Over de stof</FabricSpotlight>
+                </figcaption>
+              </figure>
+            </Reveal>
+          )}
+          <Reveal delay={0.2} className={`col-span-2 flex flex-col gap-4 ${single ? "sm:col-span-1" : sideSpan}`}>
             <ComingBack />
-            <GiftStrip />
+            <GiftStrip className="flex-1" />
           </Reveal>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import home from "@/content/home.json";
 import { eur, getProduct, products } from "@/lib/products";
@@ -45,10 +45,10 @@ export function Hero() {
   const titleWords = content.title.split(" ").length;
   return (
     <section aria-labelledby="hero-title" className="bg-sand pt-[5.875rem]">
-      {/* Telefoon: kop, knop, dan meteen de thobe (product in het eerste scherm), toelichting eronder.
+      {/* Telefoon: kop, thobe, knop, toelichting. De foto krijgt de hoogte die overblijft, zodat de knop in het eerste scherm valt.
           Desktop: tekst links verticaal gecentreerd, foto rechts. Eén DOM, de volgorde komt uit grid-areas. */}
-      <div className="mx-auto grid max-w-[1440px] px-5 pb-12 pt-6 [grid-template-areas:'a'_'b'_'d'_'c'] md:grid-cols-2 md:grid-rows-[1fr_auto_1fr] md:gap-x-8 md:[grid-template-areas:'a_d'_'c_d'_'b_d'] lg:gap-x-16 lg:px-10 lg:pb-20 lg:pt-10">
-        <div className="[grid-area:a] md:self-end">
+      <div className="mx-auto grid max-w-[1440px] px-5 pb-12 pt-6 [grid-template-areas:'a'_'d'_'b'_'c'] md:grid-cols-2 md:grid-rows-[1fr_auto_auto_auto_1fr] md:gap-x-8 md:[grid-template-areas:'._d'_'a_d'_'c_d'_'b_d'_'._d'] lg:gap-x-16 lg:px-10 lg:pb-20 lg:pt-10">
+        <div className="[grid-area:a]">
           {reviews.url && (
             <a href={reviews.url} target="_blank" rel="noopener noreferrer" style={rise(0)}
               className="rise press btn-ghost inline-flex min-h-9 items-center gap-2 px-3.5 text-[0.8125rem]">
@@ -58,13 +58,13 @@ export function Hero() {
               <ArrowUpRight size={13} aria-hidden className="text-muted" />
             </a>
           )}
-          <h1 id="hero-title" className="display mt-5 text-[clamp(2.125rem,10.4vw,2.75rem)] !leading-[0.98] !tracking-[-0.045em] sm:text-[clamp(2.75rem,5.4vw,5rem)] lg:mt-6">
+          <h1 id="hero-title" className="display mt-5 text-balance text-[clamp(1.625rem,8.2vw,2.75rem)] !leading-[0.98] [html[lang=ar]_&]:!leading-[1.35] !tracking-[-0.045em] sm:text-[clamp(2.5rem,4.9vw,4.5rem)] lg:mt-6">
             <span data-line={content.title} className="block"><Words text={content.title} from={120} /></span>
             <span data-line={content.titleSecond} className="block text-muted"><Words text={content.titleSecond} from={120 + titleWords * 70} /></span>
           </h1>
         </div>
 
-        <div style={rise(4)} className="rise mt-6 flex flex-wrap gap-3 [grid-area:b] md:self-start lg:mt-8">
+        <div style={rise(4)} className="rise mt-6 flex flex-wrap gap-3 [grid-area:b] lg:mt-8">
           <Link href={`/product/${product.slug}`} className="press btn-primary tag group inline-flex min-h-12 flex-1 items-center justify-center gap-2.5 px-6 !text-[0.9375rem] sm:flex-none">
             {content.buttonPrimary} <span className="num text-paper/60">{eur(product.price)}</span>
             <ArrowRight size={16} aria-hidden className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
@@ -77,14 +77,18 @@ export function Hero() {
           <Link href="/#pasvorm" className="press btn-ghost tag mt-5 inline-flex min-h-12 items-center px-6 !text-[0.9375rem] sm:hidden">{content.buttonSecondary}</Link>
         </div>
 
-        {/* De paneelkleur is het grijs van de foto zelf, zodat foto en vlak naadloos in elkaar lopen. */}
+        {/* De hele thobe, van kraag tot schoenen: de foto (3:4) wordt nooit bijgesneden. Is het vlak breder, dan lopen de
+            zijkanten van de foto zacht over in de paneelkleur, het grijs van de foto zelf. */}
         <div className="relative mt-8 [grid-area:d] md:mt-0">
-          <figure className="open-frame relative aspect-[4/5] overflow-hidden bg-[#d3d7d7] md:aspect-auto md:h-[min(70svh,40rem)] lg:h-[min(80svh,48rem)]">
-            <Parallax distance={90} scale={1.1} className="absolute inset-0">
-              <Image src={content.image} alt={content.imageAlt} fill fetchPriority="high" loading="eager" sizes="(min-width:768px) 50vw, 100vw" className="object-cover object-top" />
+          <figure className="open-frame relative aspect-[3/4] max-h-[max(16rem,calc(100svh-26.25rem))] w-full overflow-hidden bg-[#d3d7d7] md:max-h-[min(70svh,40rem)] lg:max-h-[min(80svh,48rem)]">
+            <Parallax zoom={0.12} className="absolute inset-0">
+              <div className="relative mx-auto aspect-[3/4] h-full max-w-full [mask-image:linear-gradient(90deg,transparent,#000_16%,#000_84%,transparent)]">
+              <Image src={content.image} alt={content.imageAlt} fill fetchPriority="high" loading="eager" sizes="(min-width:768px) 50vw, 100vw" className="object-contain object-top" />
+              </div>
             </Parallax>
-            <figcaption style={rise(6)} className="rise absolute bottom-4 start-4 flex items-center gap-3 rounded-full bg-paper/85 py-2 ps-4 pe-2 text-sm shadow-[0_8px_24px_-12px_rgba(11,11,11,0.3)] backdrop-blur-md">
-              <span><span className="font-semibold">{product.name}</span> <span className="text-muted">· {product.colors[0]?.name}</span></span>
+            {/* Alleen op brede schermen: op de telefoon staat de knop er direct onder en zou dit label de schoenen bedekken. */}
+            <figcaption style={rise(6)} className="rise absolute bottom-4 start-4 hidden items-center gap-3 rounded-full bg-paper/85 py-2 ps-4 pe-2 text-sm lg:flex shadow-[0_8px_24px_-12px_rgba(11,11,11,0.3)] backdrop-blur-md">
+              <span className="font-semibold">{product.name}</span>
               <Link href={`/product/${product.slug}`} aria-label={`Bekijk ${product.name}`} className="press flex h-8 w-8 items-center justify-center rounded-full bg-ink text-paper">
                 <ArrowRight size={14} aria-hidden />
               </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import { Plus } from "lucide-react";
 import { products } from "@/lib/products";
 import { Price } from "./Price";
@@ -20,7 +20,7 @@ export function GiftStrip({ className = "" }: { className?: string }) {
       <ul className="mt-auto grid gap-3 pt-5 @lg:grid-cols-2">
         {gifts.map((p) => (
           <li key={p.slug} className="flex items-center gap-4">
-            <Link href={`/product/${p.slug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-paper" tabIndex={-1} aria-hidden>
+            <Link href={`/product/${p.slug}`} className="relative h-24 w-24 shrink-0 xl:@max-lg:h-32 xl:@max-lg:w-32 overflow-hidden rounded-xl bg-paper" tabIndex={-1} aria-hidden>
               <Image src={p.images.primary} alt="" fill sizes="96px" className="object-contain p-2 mix-blend-multiply" />
             </Link>
             <div className="min-w-0 flex-1">

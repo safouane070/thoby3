@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { FITS, REWARD_FROM, GIFT_BOX_PRICE, SIZES, eur, getProduct, type Fit } from "@/lib/products";
+import { FITS, REWARD_FROM, GIFT_BOX_PRICE, SIZES, eur, getProduct, inStock, type Fit } from "@/lib/products";
 import { MAX_QTY } from "@/lib/order";
+import { track } from "@/lib/track";
 
 export { MAX_QTY };
 const STORAGE_KEY = "thoby3.store.v1";
@@ -14,7 +15,8 @@ const isLine = (v: unknown): v is Line => {
   return !!p && !p.soldOut && typeof l.id === "string"
     && Number.isInteger(l.qty) && l.qty >= 1 && l.qty <= MAX_QTY
     && (l.size === undefined || SIZES.some((s) => s.label === l.size))
-    && (l.fit === undefined || l.fit === "slim" || l.fit === "broad");
+    && (l.fit === undefined || l.fit === "slim" || l.fit === "broad")
+    && (!l.size || !l.fit || inStock(p, l.size, l.fit));
 };
 
 export type Line = { id: string; slug: string; size?: string; fit?: Fit; giftBox?: boolean; qty: number };
@@ -116,6 +118,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ls.some((l) => l.id === id) ? ls.map((l) => (l.id === id ? { ...l, qty: Math.min(MAX_QTY, l.qty + 1) } : l)) : [...ls, { ...n, id, qty: 1 }],
     );
     setLastAdded(id);
+    // Wie vanaf de homepage bestelt, slaat de productpagina over: die stappen tellen dan hier mee.
+    track("product");
+    if (n.size) track("size");
+    track("cart");
     if (n.size || n.fit) setPrefState((x) => ({ ...x, ...(n.size && { size: n.size }), ...(n.fit && { fit: n.fit }) }));
     const p = getProduct(n.slug);
     const detail = n.size ? `, maat ${n.size}, ${FITS.find((f) => f.id === n.fit)?.label}` : "";

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowLeft, Check, ChevronDown, Heart, Lock, Menu, ShoppingBag, X } from "lucide-react";
@@ -11,6 +11,8 @@ import { useStore } from "./StoreProvider";
 import { FLAGS } from "@/lib/flags";
 import { applyLanguage, setLang, useLang } from "@/lib/language";
 import { getProduct } from "@/lib/products";
+import { withoutLang } from "@/lib/paths";
+import { track } from "@/lib/track";
 import { LANGS, type Lang } from "@/lib/translate";
 import { useExit } from "@/lib/use-exit";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -177,7 +179,9 @@ export function Header() {
   // Hier en niet in het menu: de header staat op elke pagina, ook bij het afrekenen (zonder taalknop).
   const lang = useLang();
   useEffect(() => { void applyLanguage(lang); }, [lang]);
-  const pathname = usePathname();
+  // De bedankpagina is het einde van een bezoek, geen nieuw bezoek.
+  useEffect(() => { if (!location.pathname.startsWith("/afrekenen/")) track("visit"); }, []);
+  const pathname = withoutLang(usePathname());
   const { count, setDrawerOpen, ready } = useStore();
   const scroll = useSyncExternalStore(subscribeScroll, readScroll, () => "top" as const);
   const [spy, setSpy] = useState<string | null>(null);

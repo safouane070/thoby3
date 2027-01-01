@@ -1,13 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./Link";
 import { useId, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { FITS, adviseSize, sizeCode, whatsapp, type Fit } from "@/lib/products";
 
 type Props = {
-  /** Kies de geadviseerde maat (productpagina, maatkaart). */
+  /** Kies de geadviseerde maat (productpagina). */
   onPick?: (size: string) => void;
+  /** Meteen bij elk advies, zonder extra klik (maatkaart: de kaarten ernaast springen mee). */
+  onAdvice?: (size: string) => void;
   /** Tekst van de kies-knop; standaard "Kies maat M". */
   pickLabel?: (size: string) => string;
   /** Link naar het product in de geadviseerde maat. */
@@ -22,7 +24,7 @@ type Props = {
 
 // Lengte in → maat uit, op basis van dezelfde maattabel als de rest van de site (shop.json).
 // Eén invulveld met onderlijn en grote smalle cijfers; het advies ernaast in dezelfde schaal: leest als één zin.
-export function SizeAdvisor({ onPick, pickLabel, shopHref, fit, tone = "light", collapsible = false, className = "" }: Props) {
+export function SizeAdvisor({ onPick, onAdvice, pickLabel, shopHref, fit, tone = "light", collapsible = false, className = "" }: Props) {
   const id = useId();
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(!collapsible);
@@ -50,9 +52,14 @@ export function SizeAdvisor({ onPick, pickLabel, shopHref, fit, tone = "light", 
 
       <div className="mt-4 flex flex-wrap items-end gap-x-10 gap-y-5">
         <div className={`flex items-baseline gap-2 border-b-2 pb-1 transition-colors duration-200 ${dark ? "border-paper/30 focus-within:border-paper" : "border-line-strong focus-within:border-ink"}`}>
-          <input id={id} inputMode="numeric" pattern="[0-9]*" maxLength={3} value={value} autoComplete="off"
-            onChange={(e) => setValue(e.target.value.replace(/\D/g, ""))}
-            className="field-input num w-[3ch] bg-transparent text-5xl font-semibold leading-none tracking-tight" />
+          <input id={id} inputMode="numeric" pattern="[0-9]*" maxLength={3} placeholder="178" value={value} autoComplete="off"
+            onChange={(e) => {
+              const v = e.target.value.replace(/\D/g, "");
+              setValue(v);
+              const { size } = v.length >= 3 ? adviseSize(Number(v)) : {};
+              if (size) onAdvice?.(size);
+            }}
+            className="field-input num w-[3ch] bg-transparent text-5xl font-semibold leading-none tracking-tight placeholder:text-ink/20" />
           <span className={`caption ${muted}`}>cm</span>
         </div>
 

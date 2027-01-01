@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import dynamic from "next/dynamic";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowLeftRight, Bell, Check, ChevronDown, ChevronRight, Gift, Heart, Layers, MessageCircle, Truck, X } from "lucide-react";
 import { ToggleGroup } from "radix-ui";
-import { BLUR, EXCHANGE_COPY, FITS, GIFT_BOX_PRICE, GIFT_TEXT, HAS_MEASUREMENTS, SHIPPING_COPY, SIZES, discountPct, isThobe, products, sizeCode, whatsapp, type Fit, type Product } from "@/lib/products";
+import { BLUR, EXCHANGE_COPY, FITS, GIFT_BOX_PRICE, GIFT_TEXT, HAS_MEASUREMENTS, SHIPPING_COPY, SIZES, discountPct, inStock, isThobe, products, sizeCode, whatsapp, type Fit, type Product } from "@/lib/products";
 import { FabricSpotlight } from "./FabricSpotlight";
 import { FitToggle } from "./FitToggle";
 import { Price } from "./Price";
@@ -14,6 +14,7 @@ import { BADGE } from "./ProductCard";
 import { SizeAdvisor } from "./SizeAdvisor";
 import { ThobePair, shapeOf } from "./ThobeDiagram";
 import { useStore } from "./StoreProvider";
+import { track } from "@/lib/track";
 
 // Vaul hoort niet in de eerste bundel: de viewer laadt bij hover/focus op de foto, of bij de klik zelf.
 const ImageViewer = dynamic(() => import("./ImageViewer").then((m) => m.ImageViewer), { ssr: false });
@@ -104,9 +105,10 @@ function subscribeUrl(onChange: () => void) {
   };
 }
 
-export function ProductDetail({ product }: { product: Product }) {
+export function ProductDetail({ product, score }: { product: Product; score: ReactNode }) {
   const { add, wishlist, toggleWish, money, pref, setPref } = useStore();
   const thobe = isThobe(product);
+  useEffect(() => track("product"), []);
   const [missing, setMissing] = useState(false);
   // Mobiel: de vaste CTA klapt zelf een maatkiezer uit (scrollen naar de maten bleek onbetrouwbaar en kost een extra stap).
   const [picker, setPicker] = useState(false);
@@ -120,6 +122,9 @@ export function ProductDetail({ product }: { product: Product }) {
   const fit: Fit = urlFit === "broad" || urlFit === "slim" ? urlFit : pref.fit ?? "slim";
   const urlSize = params.get("size");
   const size = urlSize && SIZES.some((x) => x.label === urlSize) ? urlSize : thobe ? pref.size ?? "" : "";
+  // Deze maat in deze pasvorm is op: wel te kiezen (je kunt een seintje vragen), niet te bestellen.
+  const sold = (s: string) => !product.soldOut && !inStock(product, s, fit);
+  const out = product.soldOut || (!!size && sold(size));
   const giftBox = thobe && params.get("box") === "1";
 
   // history.replaceState synct met useSearchParams zonder navigatie of extra history-entry (Next docs: Native History API).
@@ -129,13 +134,13 @@ export function ProductDetail({ product }: { product: Product }) {
     window.history.replaceState(window.history.state, "", `?${q}`);
     window.dispatchEvent(new Event(URL_EVENT));
   };
-  const chooseSize = (v: string) => { setMissing(false); setPref({ size: v }); syncUrl({ size: v }); };
+  const chooseSize = (v: string) => { track("size"); setMissing(false); setPref({ size: v }); syncUrl({ size: v }); };
   const chooseFit = (f: Fit) => { setPref({ fit: f }); syncUrl({ fit: f }); };
   const setGiftBox = (on: boolean) => syncUrl({ box: on ? "1" : "" });
   const query = `?${new URLSearchParams({ fit, ...(size && { size }), ...(giftBox && { box: "1" }) })}`;
 
   const submit = () => {
-    if (product.soldOut) return;
+    if (out) return;
     setPicker(false);
     if (thobe && !size) {
       setMissing(true);
@@ -170,7 +175,8 @@ export function ProductDetail({ product }: { product: Product }) {
 
         <div>
           <h1 className="display text-[clamp(2.25rem,4vw,3.5rem)]">{thobe && <span className="sr-only">Thobe </span>}{product.name}</h1>
-          <div className="mt-2 flex items-baseline gap-2 lg:mt-4"><Price price={product.price} compareAt={product.compareAt} className="num text-2xl font-medium" /><span className="text-xs text-muted">incl. btw</span></div>
+          <div className="mt-2 lg:mt-3">{score}</div>
+          <div className="mt-1 flex items-baseline gap-2 lg:mt-3"><Price price={product.price} compareAt={product.compareAt} className="num text-2xl font-medium" /><span className="text-xs text-muted">incl. btw</span></div>
           <p className="mt-3 max-w-[48ch] leading-relaxed text-muted lg:mt-5">{product.tagline}</p>
 
           {thobe && (
@@ -209,9 +215,9 @@ export function ProductDetail({ product }: { product: Product }) {
                 <ToggleGroup.Root id="size-group" type="single" value={size} onValueChange={(v) => v && chooseSize(v)} disabled={product.soldOut} aria-labelledby="size-label" className="mt-3 grid grid-cols-4 gap-2">
                   {SIZES.map((s) => (
                     <ToggleGroup.Item key={s.label} value={s.label}
-                      className="press rounded-xl border border-line-strong py-2.5 hover:border-ink data-[state=on]:border-ink data-[state=on]:bg-ink data-[state=on]:text-paper disabled:cursor-not-allowed disabled:opacity-40">
-                      <span className="block text-lg font-semibold">{sizeCode(s.label, fit)}</span>
-                      <span className="num block text-xs opacity-70">{s.bodyHeight.replace(" cm", "")}</span>
+                      className={`press rounded-xl border border-line-strong py-2.5 hover:border-ink ${sold(s.label) ? "text-muted" : ""} data-[state=on]:border-ink data-[state=on]:bg-ink data-[state=on]:text-paper disabled:cursor-not-allowed disabled:opacity-40`}>
+                      <span className={`block text-lg font-semibold ${sold(s.label) ? "line-through" : ""}`}>{sizeCode(s.label, fit)}</span>
+                      <span className="num block text-xs opacity-70 max-sm:text-[0.6875rem]">{sold(s.label) ? "Uitverkocht" : s.bodyHeight.replace(" cm", "")}</span>
                     </ToggleGroup.Item>
                   ))}
                 </ToggleGroup.Root>
@@ -252,13 +258,15 @@ export function ProductDetail({ product }: { product: Product }) {
           {/* Altijd zichtbaar wélke variant je bestelt, ook als de maat uit een eerder bezoek voorgeselecteerd is. */}
           {thobe && !product.soldOut && (
             <p className="mt-8 hidden text-sm lg:block">
-              {size
+              {out
+                ? <>{sizeCode(size, fit)} is nu uitverkocht. Kies een andere maat, of vraag een seintje.</>
+                : size
                 ? <>Je bestelt: <strong className="font-semibold">{sizeCode(size, fit)} · {fitLabel}</strong>{giftBox ? " · in de geschenkdoos" : ""}</>
                 : <span className="text-muted">Kies hierboven je maat.</span>}
             </p>
           )}
           <div className={`hidden gap-3 lg:flex ${thobe && !product.soldOut ? "mt-3" : "mt-8"}`}>
-            {product.soldOut
+            {out
               ? <a href={notify} target="_blank" rel="noopener noreferrer" className={`${cta} flex items-center justify-center gap-2`}><Bell size={16} aria-hidden /> Laat het me weten</a>
               : <button onClick={submit} className={cta}>{label} · {money(total)}</button>}
             <button onClick={() => toggleWish(product.slug)} aria-pressed={wished} aria-label="Verlanglijst" className="press btn-ghost flex w-14 items-center justify-center"><Heart size={18} className={wished ? "fill-ink text-ink" : ""} /></button>
@@ -290,19 +298,20 @@ export function ProductDetail({ product }: { product: Product }) {
               {SIZES.map((s) => (
                 <button key={s.label} onClick={() => chooseSize(s.label)} aria-pressed={size === s.label}
                   className="press min-h-12 rounded-xl border border-line-strong py-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
-                  <span className="block font-semibold">{sizeCode(s.label, fit)}</span>
-                  <span className="num block text-xs opacity-70">{s.bodyHeight.replace(" cm", "")}</span>
+                  <span className={`block font-semibold ${sold(s.label) ? "line-through" : ""}`}>{sizeCode(s.label, fit)}</span>
+                  <span className="num block text-[0.6875rem] opacity-70">{sold(s.label) ? "Uitverkocht" : s.bodyHeight.replace(" cm", "")}</span>
                 </button>
               ))}
             </div>
           </div>
         )}
-        {thobe && size && !product.soldOut && (
+        {thobe && size && !product.soldOut && out && <p className="mb-2 px-1 text-xs text-muted">{sizeCode(size, fit)} is nu uitverkocht. Kies een andere maat, of vraag een seintje.</p>}
+        {thobe && size && !out && (
           <p className="mb-2 px-1 text-xs text-muted">Je bestelt: <span className="font-semibold text-ink">{sizeCode(size, fit)} · {fitLabel}</span>{giftBox ? " · in de geschenkdoos" : ""}</p>
         )}
         <div className="flex gap-2">
           <button onClick={() => toggleWish(product.slug)} aria-pressed={wished} aria-label="Verlanglijst" className="press btn-ghost flex w-14 items-center justify-center"><Heart size={18} className={wished ? "fill-ink" : ""} /></button>
-          {product.soldOut
+          {out
             ? <a href={notify} target="_blank" rel="noopener noreferrer" className={`${cta} flex items-center justify-center gap-2`}><Bell size={16} aria-hidden /> Laat het me weten</a>
             : thobe && !size
               ? <button onClick={() => setPicker((v) => !v)} aria-expanded={picker} aria-controls="sticky-sizes" className={cta}>{label} · {money(total)}</button>

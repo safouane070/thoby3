@@ -1,16 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { preconnect } from "react-dom";
 import { ChevronDown, Lock } from "lucide-react";
+import { fullStreet, streetOnly } from "@/lib/address";
 import { COUNTRIES, buildOrder } from "@/lib/order";
 import { useLang } from "@/lib/language";
 import { eur, getProduct, products } from "@/lib/products";
 import { mollieLocale } from "@/lib/translate";
 import { ProductCard } from "./ProductCard";
 import { useStore } from "./StoreProvider";
+import { track } from "@/lib/track";
 
 type Method = { id: string; description: string; image: string };
 type MollieComponent = { mount: (el: HTMLElement) => void; unmount: () => void; addEventListener: (e: "change", cb: (ev: { error?: string; touched: boolean }) => void) => void };
@@ -60,7 +62,8 @@ function Field({ id, label, className = "", ...input }: { id: string; label: str
 }
 
 // Nederland: postcode + huisnummer vult straat en plaats in via PDOK (gratis adresdienst van de overheid).
-// Lukt dat niet, dan typ je ze zelf; wat je zelf typt overschrijven we niet.
+// Lukt dat niet, dan typ je ze zelf; wat je zelf typt overschrijven we niet, behalve een kaal nummer achter dezelfde straat (een toevoeging blijft):
+// het huisnummer heeft zijn eigen veld en gaat bij het bestellen achter de straat.
 type Lookup = "" | "busy" | "miss";
 let latestLookup = "";
 async function fillAddress(form: HTMLFormElement | null, report: (s: Lookup) => void) {
@@ -79,8 +82,9 @@ async function fillAddress(form: HTMLFormElement | null, report: (s: Lookup) => 
     const doc: { straatnaam?: string; woonplaatsnaam?: string } | undefined = (await res.json())?.response?.docs?.[0];
     if (key !== latestLookup) return;
     if (!doc?.straatnaam) return report("miss");
-    for (const [input, value] of [[street, `${doc.straatnaam} ${nr}`], [city, doc.woonplaatsnaam ?? ""]] as const) {
-      if (value && (!input.value || input.dataset.auto)) { input.value = value; input.dataset.auto = "1"; }
+    const numbered = street.value.toLowerCase().startsWith(`${doc.straatnaam.toLowerCase()} `) && /^\d+$/.test(street.value.slice(doc.straatnaam.length + 1).trim());
+    for (const [input, value] of [[street, doc.straatnaam], [city, doc.woonplaatsnaam ?? ""]] as const) {
+      if (value && (!input.value || input.dataset.auto || (input === street && numbered))) { input.value = value; input.dataset.auto = "1"; }
     }
     report("");
   } catch {
@@ -88,6 +92,11 @@ async function fillAddress(form: HTMLFormElement | null, report: (s: Lookup) => 
   }
 }
 const manual = (e: React.FormEvent<HTMLInputElement>) => { delete e.currentTarget.dataset.auto; };
+/** Herschrijft het straatveld met het huisnummer erbij (ander land: één veld) of eraf (je gaat het nummer wijzigen). */
+function rewriteStreet(form: HTMLFormElement | null, how: typeof fullStreet) {
+  const [street, nr] = ["streetAndNumber", "houseNumber"].map((n) => form?.elements.namedItem(n) as HTMLInputElement | null);
+  if (street?.value && nr?.value.trim()) street.value = how(street.value.trim(), nr.value.trim());
+}
 
 function Alert({ children }: { children: ReactNode }) {
   return <p role="alert" className="mb-4 rounded-xl border bg-paper px-4 py-3 text-sm" style={{ borderColor: DANGER, color: DANGER }}>{children}</p>;
@@ -166,6 +175,9 @@ export function Checkout() {
     return () => { alive = false; };
   }, [card, lang]);
 
+  const filled = ready && lines.length > 0;
+  useEffect(() => { if (filled) track("checkout"); }, [filled]);
+
   // Terug vanaf de bank herstelt de browser deze pagina soms uit het geheugen, mét de knop nog op "Bezig…".
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
@@ -198,6 +210,7 @@ export function Checkout() {
       // Zonder doel-URL (of met een fout zonder tekst) nooit "ergens heen": dan een melding die zegt wat je kunt doen.
       if (!res.ok || !data.redirect) return fail(data.error || "Betalen lukt nu even niet. Probeer het zo opnieuw of stuur ons een bericht.");
       // Naar de bank, PayPal, Klarna of 3-D Secure; daarna stuurt Mollie de klant terug naar /afrekenen/bedankt.
+      track("pay");
       location.assign(data.redirect);
     } catch {
       fail("Geen verbinding. Controleer je internet en probeer het opnieuw.");
@@ -211,7 +224,7 @@ export function Checkout() {
       <div className="grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-20">
         <div>
           <h2 className="display text-2xl">Je winkelwagen is leeg</h2>
-          <p className="mt-4 max-w-[46ch] leading-relaxed text-taupe">Kies eerst je thobe en je maat. Twijfel je over de maat? Op de maatkaart zie je slank en breed naast elkaar, in centimeters.</p>
+          <p className="mt-4 max-w-[46ch] leading-relaxed text-taupe">Kies eerst je thobe en je maat. Twijfel je over de maat? Op de maatkaart zie je welke maat bij jouw lengte hoort, in slank en breed.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/#collectie" className="press btn-primary tag flex min-h-12 items-center px-7">Naar de collectie</Link>
             <Link href="/#pasvorm" className="press btn-ghost tag flex min-h-12 items-center px-7">Naar de maatkaart</Link>
@@ -238,11 +251,11 @@ export function Checkout() {
             {country === "NL" ? (
               <>
                 <Field key="postalCode" id="postalCode" label="Postcode" required autoComplete="postal-code" autoCapitalize="characters" placeholder="1234 AB" onChange={(e) => fillAddress(e.currentTarget.form, setLookup)} />
-                <Field key="houseNumber" id="houseNumber" label="Huisnummer" required inputMode="text" placeholder="12" onChange={(e) => fillAddress(e.currentTarget.form, setLookup)} />
+                <Field key="houseNumber" id="houseNumber" label="Huisnummer" required inputMode="text" placeholder="12" onFocus={(e) => rewriteStreet(e.currentTarget.form, streetOnly)} onChange={(e) => fillAddress(e.currentTarget.form, setLookup)} />
                 <p key="lookup" aria-live="polite" className="col-span-2 -mt-2 text-xs text-taupe empty:hidden">
                   {lookup === "busy" ? "Adres zoeken…" : lookup === "miss" ? "Adres niet gevonden. Vul straat en plaats zelf in." : ""}
                 </p>
-                <Field key="streetAndNumber" id="streetAndNumber" label="Straat en huisnummer" required autoComplete="street-address" className="col-span-2" onInput={manual} />
+                <Field key="streetAndNumber" id="streetAndNumber" label="Straat" required autoComplete="street-address" className="col-span-2" onInput={manual} />
               </>
             ) : (
               <>
@@ -254,7 +267,7 @@ export function Checkout() {
             <div>
               <label htmlFor="country" className={LABEL}>Land</label>
               <div className="relative">
-                <select id="country" name="country" value={country} onChange={(e) => setCountry(e.target.value)} autoComplete="country" className={`${FIELD} appearance-none pe-10`}>
+                <select id="country" name="country" value={country} onChange={(e) => { rewriteStreet(e.target.form, fullStreet); setCountry(e.target.value); }} autoComplete="country" className={`${FIELD} appearance-none pe-10`}>
                   {COUNTRIES.map((c) => <option key={c.country} value={c.country}>{c.name}</option>)}
                 </select>
                 <ChevronDown size={16} aria-hidden className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2" />

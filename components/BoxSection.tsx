@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import { ArrowRight, Check } from "lucide-react";
 import home from "@/content/home.json";
 import { GIFT_BOX_PRICE, eur } from "@/lib/products";
@@ -9,11 +9,11 @@ import { Reveal, SplitTitle } from "./Reveal";
 
 const box = home.box;
 
-// De geschenkdoos: links de belofte, rechts het deksel dat bij het scrollen wegkantelt, met de dichte doos
+// De geschenkdoos: links de belofte, rechts de doos die opengaat zodra hij in beeld komt, met de dichte doos
 // in de hand als tweede foto die sneller meeschuift (diepte zonder schaduwtrucs).
 export function BoxSection() {
   return (
-    <section id="doos" aria-labelledby="doos-title" className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:py-32">
+    <section id="doos" aria-labelledby="doos-title" className="mx-auto max-w-[1440px] px-5 py-14 lg:px-10 lg:pb-16 lg:pt-32">
       <div className="grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
         <div>
           <h2 id="doos-title" className="display text-[clamp(2.25rem,4.4vw,3.75rem)]"><SplitTitle first={box.title} second={box.titleSecond} /></h2>
@@ -36,11 +36,14 @@ export function BoxSection() {
           </Reveal>
         </div>
 
-        <div className="relative pb-10 lg:pb-24">
+        {/* Nooit hoger dan het scherm: je ziet de hele doos opengaan. */}
+        <div className="relative mx-auto w-full pb-[20%] md:max-w-[calc(78svh*2317/2600)] lg:me-0 lg:pb-0">
           <div className="overflow-hidden rounded-[1.75rem]"><LidReveal src={box.image} alt={box.imageAlt} /></div>
-          <Parallax distance={-120} className="absolute -bottom-2 start-4 w-[40%] max-w-[16rem] lg:-start-10">
-            <div className="relative aspect-square overflow-hidden rounded-2xl bg-studio shadow-[0_30px_60px_-24px_rgba(11,11,11,0.45)] ring-[6px] ring-paper">
-              <Image src={box.imageHeld} alt={box.imageHeldAlt} fill sizes="(min-width:1024px) 16rem, 40vw" className="object-cover" />
+          {/* Telefoon: onder de rand van de foto. Desktop: half naast de foto, in de ruimte tussen tekst en doos (die begint
+              pas op 16% van de foto). De doos zelf blijft overal helemaal vrij. */}
+          <Parallax distance={-50} className="absolute bottom-0 start-4 w-[28%] lg:bottom-[8%] lg:-start-[13%] lg:w-[26%]">
+            <div className="relative aspect-square overflow-hidden rounded-2xl bg-studio shadow-[0_30px_60px_-24px_rgba(11,11,11,0.45)] ring-[5px] ring-paper">
+              <Image src={box.imageHeld} alt={box.imageHeldAlt} fill sizes="(min-width:768px) 12rem, 28vw" className="object-cover" />
             </div>
           </Parallax>
         </div>

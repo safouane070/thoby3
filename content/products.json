@@ -12,6 +12,7 @@
     "price": 44.99,
     "compareAt": 74.99,
     "soldOut": false,
+    "soldOutSizes": [],
     "color": {
       "name": "Gebroken wit",
       "hex": "#EFEAE0"
@@ -41,6 +42,7 @@
     "price": 44.99,
     "compareAt": 79.99,
     "soldOut": true,
+    "soldOutSizes": [],
     "color": {
       "name": "Karamel",
       "hex": "#C9A56C"

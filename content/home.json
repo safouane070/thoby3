@@ -1,7 +1,7 @@
 {
   "hero": {
-    "title": "Eén lengte.",
-    "titleSecond": "Twee pasvormen.",
+    "title": "De thobe die wél past.",
+    "titleSecond": "Slank of breed, in jouw lengte.",
     "text": "Elke maat van S tot XL bestaat in slank en breed, allebei even lang. Satijnkatoen. Ma t/m za vóór 17:00 besteld, dezelfde dag verstuurd.",
     "buttonPrimary": "Shop de thobe",
     "buttonSecondary": "Hulp bij je maat",
@@ -29,7 +29,7 @@
         "title": "Musk en siwak erbij"
       }
     ],
-    "image": "/img/box-open-wd.jpg",
+    "image": "/img/box-open-full.jpg",
     "imageAlt": "Bovenaanzicht van de open geschenkdoos: de White Desert gevouwen onder een zwarte banderol met het gouden THOBY3-logo",
     "imageHeld": "/img/box-held-wd.jpg",
     "imageHeldAlt": "De dichte THOBY3-geschenkdoos in de handen, voor een witte thobe",
@@ -127,7 +127,7 @@
       },
       {
         "q": "Hoe kan ik betalen?",
-        "a": "Met iDEAL, Visa, Mastercard, PayPal en Apple Pay, in de beveiligde checkout."
+        "a": "Met iDEAL, Bancontact, Visa, Mastercard, PayPal, Apple Pay en Klarna, in de beveiligde checkout."
       }
     ],
     "titleSecond": ""

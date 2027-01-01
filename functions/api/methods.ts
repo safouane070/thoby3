@@ -1,7 +1,7 @@
 // GET /api/methods?amount=<centen>&country=NL: de betaalmethodes die Mollie voor dit bedrag en land aanbiedt,
 // zodat /afrekenen ze in de eigen stijl kan tonen (en niet Mollie's keuzescherm).
 import { mollieLocale } from "../../lib/translate";
-import { amount, json, mollie, type Ctx } from "../_mollie";
+import { MANUAL_ONLY, amount, json, mollie, type Ctx } from "../_mollie";
 
 type Method = { id: string; description: string; image: { svg: string } };
 
@@ -29,7 +29,7 @@ export async function onRequestGet({ request, env, waitUntil }: Ctx) {
       env.MOLLIE_PROFILE_ID || mollie<{ id: string }>(env, "profiles/me").then((p) => p.id),
     ]);
     const response = json({
-      methods: res._embedded.methods.map((m) => ({ id: m.id, description: m.description, image: m.image.svg })),
+      methods: res._embedded.methods.filter((m) => !MANUAL_ONLY.includes(m.id)).map((m) => ({ id: m.id, description: m.description, image: m.image.svg })),
       profileId,
       testmode,
     });

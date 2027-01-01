@@ -17,6 +17,18 @@ export function Stars({ rating, size = 14 }: { rating: number; size?: number }) 
   return <span className="stars" role="img" aria-label={`${rating} van de 5 sterren`} style={{ "--star": `${size}px`, "--filled": `${filled}px` } as CSSProperties} />;
 }
 
+/** De Trustpilot-score van de winkel op één regel, met link; niets zonder score in het CMS. */
+export function TrustScore() {
+  if (!summary.url) return null;
+  return (
+    <a href={summary.url} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-8 items-center gap-2 text-sm">
+      <Stars rating={Number(summary.score.replace(",", "."))} size={14} />
+      <span className="num font-semibold">{summary.score}</span>
+      <span className="text-muted underline decoration-line-strong underline-offset-4 group-hover:decoration-ink">{summary.count} reviews op Trustpilot</span>
+    </a>
+  );
+}
+
 /**
  * Reviewblok; rendert niets zonder reviews (nooit lege of verzonnen social proof). Staat er een Trustpilot-score in het
  * CMS, dan tonen we die (met link) in plaats van een eigen gemiddelde: de selectie hier is niet het hele beeld.
@@ -62,6 +74,7 @@ export function Reviews({ items, id = "reviews", className = "" }: { items: Revi
                       <span className="font-semibold">{r.name}</span>
                       {r.place && <span className="text-muted">, {r.place}</span>}
                       {r.date && <span className="text-muted"> · {month(r.date)}</span>}
+                      {(r.height || r.size) && <span className="num block text-xs text-muted">{[r.height && `${r.height} cm`, r.size && `maat ${r.size}`].filter(Boolean).join(" · ")}</span>}
                       {p && <span className="block text-xs text-muted">Kocht: {p.kind === "thobe" ? "Thobe " : ""}{p.name}</span>}
                     </span>
                   </p>

@@ -16,6 +16,7 @@ const image = (where, src) => {
   if (!src.startsWith("/img/") || !fs.existsSync(path.join(root, "public", src))) fail(`${where}: foto ${src} bestaat niet in public/img`);
 };
 
+const CODES = new Set(shop.sizes.flatMap((s) => [`${s.label}-1`, `${s.label}-2`]));
 const slugs = new Set();
 for (const [i, p] of products.entries()) {
   const at = `Product ${i + 1} (${p.name ?? "zonder naam"})`;
@@ -26,6 +27,7 @@ for (const [i, p] of products.entries()) {
   if (!["thobe", "accessory"].includes(p.kind)) fail(`${at}: soort moet thobe of accessory zijn`);
   if (!(p.price > 0)) fail(`${at}: prijs ontbreekt`);
   if (p.compareAt != null && !(p.compareAt > p.price)) fail(`${at}: van-prijs moet hoger zijn dan de prijs (of leeg)`);
+  for (const c of p.soldOutSizes ?? []) if (!CODES.has(c)) fail(`${at}: uitverkochte maat "${c}" bestaat niet (bijv. M-1)`);
   image(`${at}, productfoto`, p.images?.primary);
   if (!p.images?.primary) fail(`${at}: productfoto ontbreekt`);
   image(`${at}, sfeerfoto`, p.images?.lifestyle);
@@ -86,6 +88,8 @@ for (const [i, r] of reviews.entries()) {
   if (!r.text?.trim()) fail(`${at}: tekst ontbreekt`);
   if (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 5) fail(`${at}: sterren moeten 1 t/m 5 zijn`);
   if (r.product && !slugs.has(r.product)) fail(`${at}: product "${r.product}" bestaat niet`);
+  if (r.size && !CODES.has(r.size)) fail(`${at}: maat "${r.size}" bestaat niet (bijv. M-1)`);
+  if (r.height && !(r.height >= 100 && r.height <= 250)) fail(`${at}: lengte moet in cm zijn (bijv. 182)`);
   if (r.date && !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) fail(`${at}: datum moet zo: 2026-10-20`);
 }
 if (home.reviews.url && !/^https:\/\//.test(home.reviews.url)) fail("Reviews: de Trustpilot-link moet met https:// beginnen (of leeg)");
@@ -95,7 +99,7 @@ if (!/^\d{8,15}$/.test(site.contact.whatsapp)) fail("Contact: WhatsApp-nummer mo
 // Juridische pagina's: de HTML uit het CMS wordt letterlijk getoond, dus alleen een vaste set tags en veilige links mag erin.
 const legal = read("legal.json");
 const TAGS = new Set(["h2", "h3", "p", "ul", "ol", "li", "strong", "b", "em", "i", "br", "a", "table", "thead", "tbody", "tr", "th", "td"]);
-const RESERVED = new Set(["product", "img", "_img", "_next", "api"]);
+const RESERVED = new Set(["product", "img", "_img", "_next", "api", "afrekenen", ...fs.readdirSync(path.join(root, "i18n")).map((f) => f.slice(0, 2))]);
 const legalSlugs = new Set();
 for (const p of legal) {
   const at = `Juridische pagina "${p.title ?? p.slug}"`;

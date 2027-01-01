@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./Link";
 import { Emblem, PAYMENT_METHODS, PaymentMark } from "./Brand";
 import { Newsletter } from "./Newsletter";
 import site from "@/content/site.json";

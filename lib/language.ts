@@ -1,23 +1,36 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { isCheckout, langOf, localPath, withoutLang } from "./paths";
 import { LANG_KEY as KEY, isLang, translator, type Dict, type Lang } from "./translate";
 
-const EVENT = "thoby:language";
-let current: Lang | undefined;
-
+/**
+ * De taal van deze pagina. In de winkel zegt het adres het (/en/…). Afrekenen heeft één adres: daar komt de taal uit
+ * ?lang= (terug van de bank), anders van de winkelpagina waar je vandaan komt, anders van je eerdere keuze.
+ * Dezelfde volgorde staat in het script in app/layout.tsx.
+ */
 const read = (): Lang => {
-  if (current) return current;
-  try { const v = localStorage.getItem(KEY); if (isLang(v)) return (current = v); } catch {}
-  return (current = "nl");
+  if (!isCheckout(location.pathname)) return langOf(location.pathname) ?? "nl";
+  try {
+    for (const v of [new URLSearchParams(location.search).get("lang"), sessionStorage.getItem(KEY), localStorage.getItem(KEY)]) if (isLang(v)) return v;
+  } catch {}
+  return "nl";
 };
-const subscribe = (cb: () => void) => { window.addEventListener(EVENT, cb); return () => window.removeEventListener(EVENT, cb); };
-export const useLang = () => useSyncExternalStore(subscribe, read, () => "nl" as Lang);
+const never = () => () => {};
+export function useLang(): Lang {
+  const path = usePathname();
+  const stored = useSyncExternalStore(never, read, () => "nl" as Lang);
+  return isCheckout(path) ? stored : langOf(path) ?? "nl";
+}
 
+/** Gekozen in het taalmenu: onthouden en naar hetzelfde adres in die taal. */
 export function setLang(lang: Lang) {
-  current = lang;
-  try { localStorage.setItem(KEY, lang); } catch {}
-  window.dispatchEvent(new Event(EVENT));
+  try { localStorage.setItem(KEY, lang); sessionStorage.setItem(KEY, lang); } catch {}
+  const { pathname, search, hash } = location;
+  const q = new URLSearchParams(search);
+  if (isCheckout(pathname)) { q.set("lang", lang); location.search = String(q); return; }
+  location.assign(localPath(withoutLang(pathname), lang) + search + hash);
 }
 
 // Eén woordenlijst per taal, pas opgehaald als iemand die taal kiest: Nederlandse bezoekers laden niets extra's.
@@ -32,8 +45,8 @@ const load: Record<Exclude<Lang, "nl">, () => Promise<{ default: Dict }>> = {
   ar: () => import("@/i18n/ar.json"),
 };
 
-// Koos iemand eerder een andere taal, dan wacht de pagina op die woordenlijst: haal hem op zodra dit bestand laadt, niet pas
-// als React klaar is. Lukt dat niet, dan probeert applyLanguage het opnieuw en vangt die de fout af.
+// De vaste tekst staat al vertaald in de HTML; de woordenlijst is voor wat daarna verschijnt (winkelwagen, meldingen) en voor
+// afrekenen. Haal hem op zodra dit bestand laadt, niet pas als React klaar is. Lukt dat niet, dan probeert applyLanguage het opnieuw en vangt die de fout af.
 if (typeof window !== "undefined") {
   const saved = read();
   if (saved !== "nl") load[saved]().catch(() => {});
@@ -44,15 +57,14 @@ const ATTRS = ["aria-label", "alt", "placeholder", "title"];
 const texts = new Map<Text, { nl: string; out: string }>();
 const attrs = new Map<Element, Record<string, { nl: string; out: string }>>();
 
-let undo = () => {};
+let active: Lang = "nl";
 
-/** Zet de pagina om naar deze taal. Eerst laden, dan pas omzetten: geen flits Nederlands tussen twee talen. */
+/** Houdt de pagina in deze taal. Van taal wisselen laadt een ander adres, dus terugzetten hoeft nooit. */
 export async function applyLanguage(lang: Lang) {
   try {
     const dict = lang === "nl" ? undefined : (await load[lang]()).default;
     if (read() !== lang) return;
-    undo();
-    undo = dict ? translatePage(translator(lang, dict)) : () => {};
+    if (dict && active !== lang) { active = lang; translatePage(translator(lang, dict)); }
     // Alleen schrijven als er iets verandert: een nieuw lang- of dir-attribuut laat de browser de hele pagina opnieuw stylen.
     const root = document.documentElement;
     const dir = lang === "ar" ? "rtl" : "ltr";
@@ -60,14 +72,13 @@ export async function applyLanguage(lang: Lang) {
     if (root.dir !== dir) root.dir = dir;
     delete document.documentElement.dataset.wait;
   } catch {
-    // Woordenlijst niet te laden (geen verbinding): dan blijft alles gewoon Nederlands, ook de vlag.
-    if (read() === lang) setLang("nl");
+    // Woordenlijst niet te laden (geen verbinding): dan blijft staan wat er staat, maar wel zichtbaar.
+    delete document.documentElement.dataset.wait;
   }
 }
 
-/** Vertaalt ter plekke en houdt nieuwe tekst bij. Geeft een functie terug die het Nederlands terugzet. */
+/** Vertaalt ter plekke en houdt nieuwe tekst bij. Wat al vertaald in de HTML stond, kent de woordenlijst niet en blijft dus staan. */
 function translatePage(t: (text: string) => string) {
-
   // nodeValue aanpassen in plaats van de knoop vervangen: React houdt zijn verwijzing en kan de tekst blijven bijwerken.
   const write = (n: Text, out: string) => {
     const known = texts.get(n);
@@ -84,7 +95,7 @@ function translatePage(t: (text: string) => string) {
     // Koppen die per woord animeren: vertaal de hele regel en verdeel die opnieuw over de woordvakjes.
     const line = parent.closest("[data-line]");
     if (line) {
-      const words = [...line.querySelectorAll<HTMLElement>("[data-word]")].map((el) => el.firstChild as Text);
+      const words = [...line.querySelectorAll<HTMLElement>("[data-word]")].map((el) => (el.firstChild ?? el.appendChild(document.createTextNode(""))) as Text);
       const to = t(line.getAttribute("data-line")!).split(" ");
       words.forEach((w, i) => write(w, i < words.length - 1 ? to[i] ?? "" : to.slice(i).join(" ")));
       return;
@@ -119,12 +130,4 @@ function translatePage(t: (text: string) => string) {
   // Het hele document: zo gaan ook de paginatitel, lades en dialogen mee.
   observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   walk(document.documentElement);
-
-  return () => {
-    observer.disconnect();
-    for (const [n, { nl, out }] of texts) if (n.data === out) n.data = nl;
-    for (const [el, set] of attrs) for (const [a, { nl, out }] of Object.entries(set)) if (el.getAttribute(a) === out) el.setAttribute(a, nl);
-    texts.clear();
-    attrs.clear();
-  };
 }

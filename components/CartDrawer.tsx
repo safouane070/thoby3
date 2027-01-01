@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import { useState } from "react";
 import { Gift, Lock, Minus, Plus, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import { Drawer } from "vaul";

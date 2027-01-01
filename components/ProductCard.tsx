@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "./Link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Bell, Heart, Plus, X } from "lucide-react";
-import { BLUR, FITS, SIZES, discountPct, isThobe, sizeCode, whatsapp, type Fit, type Product } from "@/lib/products";
+import { BLUR, FITS, SIZES, discountPct, inStock, isThobe, sizeCode, whatsapp, type Fit, type Product } from "@/lib/products";
 import { Price } from "./Price";
 import { useStore } from "./StoreProvider";
 import { useAfterPaint } from "@/lib/after-paint";
@@ -20,7 +20,9 @@ function SizePicker({ product, open, onClose }: { product: Product; open: boolea
   // Begint op jouw bewaarde pasvorm; jouw maat staat gemarkeerd.
   const [fit, setFit] = useState<Fit>(pref.fit ?? "slim");
   // Net als op de telefoon: eerst kiezen, dan bevestigen. Jouw bewaarde maat staat al klaar.
-  const [size, setSize] = useState(pref.size ?? "");
+  const [picked, setSize] = useState(pref.size ?? "");
+  // Uitverkocht in de gekozen pasvorm telt niet als keuze.
+  const size = picked && inStock(product, picked, fit) ? picked : "";
   return (
     // Groeit uit de knop onderin (origin onder), met de volledige transform-string zodat hij op de compositor draait.
     <div
@@ -39,9 +41,9 @@ function SizePicker({ product, open, onClose }: { product: Product; open: boolea
       </div>
       <div className="grid grid-cols-4 gap-1">
         {SIZES.map((s) => (
-          <button key={s.label} title={s.bodyHeight} aria-label={`Maat ${sizeCode(s.label, fit)}, ${s.bodyHeight}`} aria-pressed={size === s.label}
+          <button key={s.label} title={s.bodyHeight} disabled={!inStock(product, s.label, fit)} aria-label={`Maat ${sizeCode(s.label, fit)}, ${inStock(product, s.label, fit) ? s.bodyHeight : "uitverkocht"}`} aria-pressed={size === s.label}
             onClick={() => setSize(s.label)}
-            className="press min-h-11 rounded-xl border border-line-strong text-sm font-medium hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper">
+            className="press min-h-11 rounded-xl border border-line-strong text-sm font-medium hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper disabled:cursor-not-allowed disabled:border-line disabled:line-through disabled:opacity-40">
             {s.label}
           </button>
         ))}
@@ -59,7 +61,12 @@ export const BADGE = "rounded-full bg-paper px-2.5 py-1 text-xs font-medium text
 
 // Foto op het studiogrijs met ronde hoeken, eronder naam, prijs en kleur. Geen kader: de foto draagt de kaart.
 // Maat kiezen: met een muis in de kaart zelf, op telefoon en tablet in een sheet onderin (grote tikvlakken).
-export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw" }: { product: Product; sizes?: string }) {
+export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw", phoneImage }: {
+  product: Product;
+  sizes?: string;
+  /** Telefoon: deze foto in plaats van de eerste, als die er vlak boven al staat. */
+  phoneImage?: string;
+}) {
   const { wishlist, toggleWish, add } = useStore();
   const [picking, setPicking] = useState(false);
   const pickerShown = useExit(picking, 120);
@@ -81,8 +88,9 @@ export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw" }
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-studio">
         {/* Hover: alleen een rustige crossfade naar de sfeerfoto, en alleen met een muis. */}
         <Link href={href} className={`absolute inset-0 block ${product.soldOut ? "opacity-55" : ""}`} aria-label={product.name} tabIndex={-1}>
+          {phoneImage && <Image src={phoneImage} alt={product.name} fill sizes="100vw" placeholder="blur" blurDataURL={BLUR} className="object-cover mix-blend-multiply sm:hidden" />}
           <Image src={base} alt={product.name} fill sizes={sizes} placeholder="blur" blurDataURL={BLUR}
-            className={`${thobe ? "object-cover" : "object-contain p-[12%]"} mix-blend-multiply transition-opacity duration-[400ms] ease-[ease] ${hoverImg ? "group-hover:opacity-0" : ""}`} />
+            className={`${phoneImage ? "max-sm:hidden" : ""} ${thobe ? "object-cover" : "object-contain p-[12%]"} mix-blend-multiply transition-opacity duration-[400ms] ease-[ease] ${hoverImg ? "group-hover:opacity-0" : ""}`} />
           {hoverImg && (
             <Image src={swap} alt="" fill sizes={sizes}
               className="object-cover opacity-0 mix-blend-multiply transition-opacity duration-[400ms] ease-[ease] group-hover:opacity-100" />
@@ -127,7 +135,7 @@ export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw" }
       <div className="flex flex-1 flex-col pt-4">
         <div className="flex flex-col gap-0.5 min-[480px]:flex-row min-[480px]:items-baseline min-[480px]:justify-between min-[480px]:gap-3">
           <h3 className="font-medium">
-            <Link href={href} className="underline-offset-4 hover:underline">{thobe ? <><span className="sr-only">Thobe </span>{product.name}</> : product.name}</Link>
+            <Link href={href} className="underline-offset-4 hover:underline">{thobe ? <><span className={phoneImage ? "sm:sr-only" : "sr-only"}>Thobe </span>{product.name}</> : product.name}</Link>
           </h3>
           <Price price={product.price} compareAt={product.compareAt} className="num" />
         </div>
@@ -135,7 +143,7 @@ export function ProductCard({ product, sizes = "(min-width:1024px) 25vw, 50vw" }
           // Op touch is de bestelknop niet altijd zichtbaar: de status staat daarom ook bij de tekst.
           <p className="mt-1 flex items-center gap-2 text-sm text-muted">
             {product.colors[0] && <span aria-hidden className="h-3 w-3 shrink-0 rounded-full ring-1 ring-line-strong" style={{ background: product.colors[0].hex }} />}
-            <span>{product.colors[0] && <span className="max-sm:sr-only">{product.colors[0].name} · </span>}{product.soldOut ? "Uitverkocht" : "Op voorraad"}</span>
+            <span>{product.colors[0] && <span className={phoneImage ? "" : "max-sm:sr-only"}>{product.colors[0].name} · </span>}{product.soldOut ? "Uitverkocht" : "Op voorraad"}</span>
           </p>
         ) : (
           <p className="mt-1 text-sm text-muted">Gratis bij elke thobe</p>

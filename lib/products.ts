@@ -34,6 +34,8 @@ export interface Product {
   compareAt?: number;
   currency: "EUR";
   soldOut?: boolean;
+  /** Uitverkochte varianten als code op het nekmerk ("M-1"), uit het CMS. */
+  soldOutSizes: string[];
   colors: { name: string; hex: string }[];
   sizes: ThobeSize[];
   images: { primary: string; lifestyle: string; detail: string };
@@ -93,6 +95,7 @@ export const products: Product[] = productData.map((p) => ({
   ...p,
   kind: p.kind as Product["kind"],
   currency: "EUR",
+  soldOutSizes: ("soldOutSizes" in p ? p.soldOutSizes : []) as string[],
   // Van-prijs alleen bij een echte, tijdelijke actie (CMS-schakelaar): een vaste doorgestreepte prijs is misleidend (Omnibus).
   compareAt: shop.showCompareAt && "compareAt" in p ? p.compareAt : undefined,
   colors: "color" in p && p.color ? [p.color] : [],
@@ -101,5 +104,6 @@ export const products: Product[] = productData.map((p) => ({
 
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 export const isThobe = (p: Product) => p.kind === "thobe";
+export const inStock = (p: Product, size: string, fit: ThobeFit) => !p.soldOut && !p.soldOutSizes.includes(sizeCode(size, fit));
 export const discountPct = (p: Product) => (p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0);
 

@@ -5,9 +5,11 @@ export const LANGS = [
   ["da", "Dansk"], ["es", "Español"], ["no", "Norsk"], ["ar", "العربية"],
 ] as const;
 export type Lang = (typeof LANGS)[number][0];
+/** De talen met een eigen voorvoegsel in het adres (/en/…); Nederlands staat zonder. */
+export const FOREIGN = LANGS.map(([code]) => code).filter((c) => c !== "nl");
 export type Dict = Record<string, string>;
 
-/** localStorage-sleutel van de gekozen taal; ook gelezen door het script in app/layout.tsx. */
+/** localStorage-sleutel van de gekozen taal; in sessionStorage de taal van de winkelpagina; ook gelezen door het script in app/layout.tsx. */
 export const LANG_KEY = "thoby3.lang";
 export const isLang = (v: unknown): v is Lang => LANGS.some(([code]) => code === v);
 

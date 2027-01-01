@@ -35,10 +35,12 @@ export function buildOrder(input: unknown, country: string): Order | { error: st
     if (!Number.isInteger(raw.qty) || raw.qty < 1 || raw.qty > MAX_QTY) return { error: "Een aantal in je winkelwagen klopt niet." };
     if (p.kind === "thobe") {
       if (!shop.sizes.some((s) => s.label === raw.size) || !FIT_LABEL[raw.fit ?? ""]) return { error: "Kies bij elke thobe een maat en pasvorm." };
+      const code = `${raw.size}-${raw.fit === "slim" ? 1 : 2}`;
+      if ((p as { soldOutSizes?: string[] }).soldOutSizes?.includes(code)) return { error: "Een maat in je winkelwagen is net uitverkocht. Kies een andere maat of haal hem uit je winkelwagen." };
       thobes += raw.qty;
       lines.push({
         slug: p.slug, name: `Thobe ${p.name}`, qty: raw.qty,
-        detail: `Maat ${raw.size}-${raw.fit === "slim" ? 1 : 2}, ${FIT_LABEL[raw.fit!]}${raw.giftBox ? ", in de geschenkdoos" : ""}`,
+        detail: `Maat ${code}, ${FIT_LABEL[raw.fit!]}${raw.giftBox ? ", in de geschenkdoos" : ""}`,
         cents: cents(p.price) + (raw.giftBox ? cents(shop.giftBoxPrice) : 0),
       });
     } else {
