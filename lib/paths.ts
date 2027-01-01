@@ -7,7 +7,8 @@ export const langOf = (path: string): Lang | undefined => {
   return isLang(first) && first !== "nl" ? first : undefined;
 };
 /** Het pad zonder taal: /en/product/x wordt /product/x, /en wordt /. */
-export const withoutLang = (path: string) => (langOf(path) ? path.slice(3) || "/" : path);
+// Eén schuine streep vooraan: "/en//ander.nl" zou anders naar een andere site sturen.
+export const withoutLang = (path: string) => (langOf(path) ? path.slice(3) || "/" : path).replace(/^\/+/, "/");
 export const isCheckout = (path: string) => /^\/afrekenen(?=[/?#]|$)/.test(path);
 /** Hetzelfde adres in een andere taal. Externe links, afrekenen en adressen die al een taal hebben blijven zoals ze zijn. */
 export const localPath = (href: string, lang: Lang) => {
